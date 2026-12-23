@@ -22,18 +22,18 @@ export function PasswordInput({ disabled, id, ...props }: PasswordInputProps) {
     : "Mostrar contraseña";
 
   return (
-    <InputGroup className="rounded-full bg-peephole text-coffee">
+    <InputGroup className="rounded-full bg-peephole text-coffee h-full">
       <InputGroupInput
         {...props}
         id={id}
         type={isVisible ? "text" : "password"}
         disabled={disabled}
-        className="h-8 text-coffee md:text-base"
+        className="text-coffee"
       />
       <InputGroupAddon align="inline-end">
         <InputGroupButton
           type="button"
-          size="icon-xs"
+          size="icon-sm"
           className="rounded-full"
           aria-controls={id}
           aria-label={visibilityLabel}

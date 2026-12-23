@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { redirect } from "next/navigation";
 
 import { AuthFrame } from "@/components/auth/auth-frame";
@@ -39,26 +40,10 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const initialMessage = getOAuthErrorMessage(getFirstValue(params.error));
 
   return (
-    <AuthFrame title="Entra en tu cuenta">
-      <LoginForm
-        callbackUrl={callbackUrl}
-        initialMessage={initialMessage}
-        googleSignIn={
-          <>
-            <div className="relative text-xs">
-              <Separator className="absolute inset-0 top-1/2" />
-              <span className="relative mx-auto block w-fit bg-door px-2 text-muted-foreground">
-                o continúa con
-              </span>
-            </div>
-            <GoogleSignInForm
-              callbackUrl={callbackUrl}
-              disabled={!isGoogleAuthConfigured}
-              label="Google"
-            />
-          </>
-        }
-      />
-    </AuthFrame>
+    <div className="flex min-h-svh flex-col items-center justify-center bg-muted p-6 md:p-10">
+      <div className="w-full max-w-sm md:max-w-4xl">
+        <LoginForm callbackUrl={callbackUrl} initialMessage={initialMessage} />
+      </div>
+    </div>
   );
 }
