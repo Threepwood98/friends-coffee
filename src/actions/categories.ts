@@ -5,8 +5,13 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { requireAdmin } from "@/lib/auth";
+import {
+  blockedCategoriesMessage,
+  partitionCategoriesForDeletion,
+} from "@/lib/admin-menu";
 import { getPrisma } from "@/lib/prisma";
 import {
+  bulkDeleteSchema,
   categoryFormSchema,
   firstZodMessage,
   slugify,
@@ -74,7 +79,7 @@ export async function createCategoryAction(
   }
 
   revalidateCatalog();
-  redirect("/admin/categorias");
+  redirect("/menu");
 }
 
 export async function updateCategoryAction(
@@ -126,7 +131,7 @@ export async function updateCategoryAction(
 
   revalidateCatalog();
 
-  return { message: "" };
+  redirect("/menu");
 }
 
 export async function deleteCategoryAction(
@@ -155,4 +160,59 @@ export async function deleteCategoryAction(
   revalidateCatalog();
 
   return { message: "" };
+}
+
+export async function deleteCategoriesAction(
+  categoryIds: string[],
+): Promise<{ message: string; deletedIds: string[] }> {
+  await requireAdmin();
+
+  const parsed = bulkDeleteSchema.safeParse(categoryIds);
+
+  if (!parsed.success) {
+    return { message: firstZodMessage(parsed.error), deletedIds: [] };
+  }
+
+  const prisma = await getPrisma();
+  const categories = await prisma.category.findMany({
+    where: { id: { in: parsed.data } },
+    select: {
+      id: true,
+      name: true,
+      _count: { select: { products: true } },
+    },
+  });
+
+  if (categories.length === 0) {
+    return { message: "", deletedIds: [] };
+  }
+
+  const { deletable, blocked } = partitionCategoriesForDeletion(
+    categories.map((category) => ({
+      id: category.id,
+      name: category.name,
+      productCount: category._count.products,
+    })),
+  );
+
+  if (deletable.length > 0) {
+    try {
+      await prisma.category.deleteMany({
+        where: { id: { in: deletable.map((category) => category.id) } },
+      });
+    } catch (error) {
+      console.error("Category bulk deletion failed.", error);
+      return {
+        message: "No hemos podido eliminar las categorías seleccionadas.",
+        deletedIds: [],
+      };
+    }
+
+    revalidateCatalog();
+  }
+
+  return {
+    message: blockedCategoriesMessage(blocked),
+    deletedIds: deletable.map((category) => category.id),
+  };
 }

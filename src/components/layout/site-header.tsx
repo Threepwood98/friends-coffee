@@ -4,30 +4,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { UserRoundIcon } from "lucide-react";
 import { cn } from "cn";
-import Image from "next/image";
+import { SiteLogo } from "./site-logo";
 
 export function SiteHeader() {
   const pathname = usePathname();
 
   return (
     <header className="flex sticky top-0 z-30 bg-primary h-16 items-center px-4 py-2 justify-between">
-      <Link
-        href="/menu"
-        aria-label="Friends Coffee — Menú"
-        className="flex flex-col"
-      >
-        <Image
-          src="/images/friends_logo.svg"
-          alt="logo"
-          width={1186}
-          height={196}
-          loading="eager"
-          className="h-6 w-auto"
-        />
-        <span className="bg-peephole mx-auto px-2 font-heading text-lg leading-none text-black lowercase text-center">
-          coffee
-        </span>
-      </Link>
+      <SiteLogo />
       <Link
         href="/cuenta"
         aria-label="Mi cuenta"

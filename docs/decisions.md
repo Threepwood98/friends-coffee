@@ -257,3 +257,28 @@ Status: accepted
 
 - The exact red (`#E91E23`), blue (`#02B2E7`) and yellow (`#FABC16`) from `public/images/friends_logo.svg` are exposed as stable CSS and Tailwind tokens: `friends-red`, `friends-blue` and `friends-yellow`.
 - These colors are brand accents rather than semantic text colors because blue and yellow do not provide sufficient body-text contrast on the cream background. The footer strip uses all three decoratively; the existing light and dark semantic palettes remain unchanged.
+
+## 2026-12-08 - Admin management from the public menu
+
+Status: accepted
+
+- Admins land on `/menu` after login and registration. The special-case redirect
+  to `/admin` is removed; `getSafeCallbackUrl` still validates the destination
+  and defaults to `/menu`. `/admin` remains available from `/cuenta` and by URL.
+- The menu exposes admin-only actions without making the public page dynamic.
+  `/menu` keeps its ISR boundary (`revalidate = 300`); reading the session with
+  `getCurrentUser()`/cookies would opt the whole route out of static rendering.
+  Instead, `src/lib/auth-client.ts` creates a Better Auth React client and the
+  admin controls render only when `useSession()` resolves `role === "ADMIN"`.
+  Visitors and crawlers receive the same static HTML; the admin toolbar appears
+  after hydration.
+- Create and edit forms stay in `/admin`; the menu only links to them. Product
+  and category mutations now redirect back to `/menu` so the menu remains the
+  management hub.
+- Single and bulk deletions share one confirmation surface fixed at the bottom
+  of the menu (`AdminSelectionBar`). Selection mode is opt-in, so the default
+  menu stays clean. Bulk product deletion removes Cloudinary images best-effort;
+  bulk category deletion skips categories that still own products and reports
+  them by name instead of failing the whole operation.
+- Every mutation still calls `requireAdmin()` and validates input with Zod on
+  the server. Hiding or showing controls is not treated as authorization.

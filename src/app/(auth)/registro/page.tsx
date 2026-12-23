@@ -28,11 +28,7 @@ export default async function RegistrationPage({
   const currentUser = await getCurrentUser();
 
   if (currentUser) {
-    redirect(
-      callbackUrl === "/menu" && currentUser.role === "ADMIN"
-        ? "/admin"
-        : callbackUrl,
-    );
+    redirect(callbackUrl);
   }
 
   return (

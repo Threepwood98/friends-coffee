@@ -14,6 +14,7 @@ import {
 } from "@/lib/cloudinary";
 import { getPrisma } from "@/lib/prisma";
 import {
+  bulkDeleteSchema,
   firstZodMessage,
   productFormSchema,
   slugify,
@@ -80,6 +81,57 @@ export async function deleteProductAction(
   return { message: "" };
 }
 
+export async function deleteProductsAction(
+  productIds: string[],
+): Promise<{ message: string; deletedIds: string[] }> {
+  await requireAdmin();
+
+  const parsed = bulkDeleteSchema.safeParse(productIds);
+
+  if (!parsed.success) {
+    return { message: firstZodMessage(parsed.error), deletedIds: [] };
+  }
+
+  const prisma = await getPrisma();
+  const products = await prisma.product.findMany({
+    where: { id: { in: parsed.data } },
+    select: { id: true, imageUrl: true },
+  });
+
+  if (products.length === 0) {
+    return { message: "", deletedIds: [] };
+  }
+
+  try {
+    await prisma.product.deleteMany({
+      where: { id: { in: products.map((product) => product.id) } },
+    });
+  } catch (error) {
+    console.error("Product bulk deletion failed.", error);
+    return {
+      message: "No hemos podido eliminar los productos seleccionados.",
+      deletedIds: [],
+    };
+  }
+
+  await Promise.all(
+    products.map((product) => {
+      const publicId = product.imageUrl
+        ? getProductImagePublicId(product.imageUrl)
+        : null;
+
+      return publicId ? destroyCloudinaryImage(publicId) : Promise.resolve();
+    }),
+  );
+
+  revalidateCatalog();
+
+  return {
+    message: "",
+    deletedIds: products.map((product) => product.id),
+  };
+}
+
 export async function createProductAction(
   _previousState: ProductFormActionState,
   formData: FormData,
@@ -122,7 +174,7 @@ export async function createProductAction(
   }
 
   revalidateCatalog();
-  redirect("/admin/productos");
+  redirect("/menu");
 }
 
 export async function updateProductAction(
@@ -198,7 +250,7 @@ export async function updateProductAction(
 
   revalidateCatalog();
 
-  return { message: "" };
+  redirect("/menu");
 }
 
 export async function getProductUploadSignatureAction(): Promise<UploadSignatureActionState> {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  bulkDeleteSchema,
   categoryFormSchema,
   productFormSchema,
   slugify,
@@ -163,6 +164,42 @@ describe("categoryFormSchema", () => {
       ...validCategoryForm,
       name: "a".repeat(50),
     });
+
+    expect(result.success).toBe(true);
+  });
+});
+
+describe("bulkDeleteSchema", () => {
+  it("accepts one or more ids", () => {
+    const result = bulkDeleteSchema.safeParse(["product-1", "product-2"]);
+
+    expect(result.success).toBe(true);
+  });
+
+  it("rejects an empty selection", () => {
+    const result = bulkDeleteSchema.safeParse([]);
+
+    expect(result.success).toBe(false);
+  });
+
+  it("rejects blank ids", () => {
+    const result = bulkDeleteSchema.safeParse(["product-1", "   "]);
+
+    expect(result.success).toBe(false);
+  });
+
+  it("rejects more than 50 ids", () => {
+    const result = bulkDeleteSchema.safeParse(
+      Array.from({ length: 51 }, (_, index) => `product-${index}`),
+    );
+
+    expect(result.success).toBe(false);
+  });
+
+  it("accepts exactly 50 ids", () => {
+    const result = bulkDeleteSchema.safeParse(
+      Array.from({ length: 50 }, (_, index) => `product-${index}`),
+    );
 
     expect(result.success).toBe(true);
   });

@@ -43,6 +43,11 @@ export const categoryFormSchema = z.object({
 
 export type CategoryFormInput = z.infer<typeof categoryFormSchema>;
 
+export const bulkDeleteSchema = z
+  .array(z.string().trim().min(1))
+  .min(1, "Selecciona al menos un elemento.")
+  .max(50, "Puedes borrar como máximo 50 elementos a la vez.");
+
 export function firstZodMessage(error: z.ZodError): string {
   return error.issues[0]?.message ?? "Revisa los datos del formulario.";
 }

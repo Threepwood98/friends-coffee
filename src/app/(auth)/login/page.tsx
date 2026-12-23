@@ -33,11 +33,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const currentUser = await getCurrentUser();
 
   if (currentUser) {
-    redirect(
-      callbackUrl === "/menu" && currentUser.role === "ADMIN"
-        ? "/admin"
-        : callbackUrl,
-    );
+    redirect(callbackUrl);
   }
 
   const initialMessage = getOAuthErrorMessage(getFirstValue(params.error));
