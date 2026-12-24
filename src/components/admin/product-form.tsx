@@ -186,6 +186,7 @@ export function ProductForm({ categories, product }: ProductFormProps) {
       <div className="flex flex-wrap items-center gap-3">
         <Button
           type="submit"
+          variant="highlight"
           className="w-full sm:w-auto"
           disabled={isPending || isImageUploading}
         >

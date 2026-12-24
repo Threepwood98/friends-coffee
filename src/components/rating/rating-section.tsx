@@ -137,14 +137,14 @@ export function RatingSection({
                 aria-pressed={displayedRating === value}
                 disabled={!isHydrated || isPending}
                 className={cn(
-                  "inline-flex size-11 items-center justify-center rounded-lg hover:bg-accent/15 hover:text-coffee motion-safe:transition-[color,background-color,transform] motion-safe:hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-60",
+                  "inline-flex size-11 cursor-pointer items-center justify-center rounded-lg hover:bg-accent/15 hover:text-coffee motion-safe:transition-[color,background-color,transform] motion-safe:hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-60",
                   selected
                     ? "bg-accent/15 text-coffee"
                     : "text-muted-foreground",
                 )}
               >
                 <StarIcon
-                  className={cn("size-7", selected && "fill-current")}
+                  className={cn("size-7", selected && "fill-sofa")}
                   aria-hidden
                 />
               </button>

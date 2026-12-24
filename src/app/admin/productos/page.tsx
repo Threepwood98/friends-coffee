@@ -57,7 +57,11 @@ export default async function AdminProductsPage() {
             .
           </p>
         </div>
-        <LinkButton href="/admin/productos/nuevo" className="w-full sm:w-auto">
+        <LinkButton
+          href="/admin/productos/nuevo"
+          variant="highlight"
+          className="w-full sm:w-auto"
+        >
           <Plus data-icon="inline-start" aria-hidden />
           Nuevo producto
         </LinkButton>

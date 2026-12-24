@@ -42,7 +42,7 @@ export function AdminNav() {
                 className={cn(
                   "inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                   isActive
-                    ? "bg-primary text-primary-foreground"
+                    ? "bg-door-surface text-primary-foreground"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground",
                 )}
               >

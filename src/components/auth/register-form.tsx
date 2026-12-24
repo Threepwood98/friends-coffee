@@ -7,6 +7,12 @@ import { startTransition, useActionState, type ReactNode } from "react";
 import { Controller, useForm } from "react-hook-form";
 
 import { registerAction } from "@/actions/auth";
+import { AuthInput } from "@/components/auth/auth-input";
+import {
+  authActionClassName,
+  authErrorClassName,
+  authFieldErrorClassName,
+} from "@/components/auth/auth-styles";
 import { PasswordInput } from "@/components/auth/password-input";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -17,7 +23,6 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import {
   registrationSchema,
@@ -58,23 +63,24 @@ export function RegisterForm({ callbackUrl, googleSignIn }: RegisterFormProps) {
   }
 
   return (
-    <div className="flex flex-col gap-4 px-2">
+    <div className="flex flex-col gap-5">
       <form
         action={formAction}
         onSubmit={form.handleSubmit(submitForm)}
+        noValidate
         className="flex flex-col gap-4"
       >
         <input type="hidden" name="callbackUrl" value={callbackUrl} />
 
         {state.message ? (
-          <Alert variant="destructive">
+          <Alert variant="destructive" className={authErrorClassName}>
             <CircleAlertIcon />
             <AlertTitle>Revisa el registro</AlertTitle>
             <AlertDescription>{state.message}</AlertDescription>
           </Alert>
         ) : null}
 
-        <FieldGroup className="gap-2">
+        <FieldGroup className="gap-4">
           <Controller
             name="name"
             control={form.control}
@@ -86,11 +92,11 @@ export function RegisterForm({ callbackUrl, googleSignIn }: RegisterFormProps) {
               >
                 <FieldLabel
                   htmlFor="register-name"
-                  className="pl-3 font-heading"
+                  className="pl-3 text-primary-foreground"
                 >
                   Nombre
                 </FieldLabel>
-                <Input
+                <AuthInput
                   {...field}
                   id="register-name"
                   autoComplete="name"
@@ -101,13 +107,13 @@ export function RegisterForm({ callbackUrl, googleSignIn }: RegisterFormProps) {
                   aria-errormessage={
                     fieldState.invalid ? "register-name-error" : undefined
                   }
-                  className="h-8 rounded-full bg-peephole text-coffee md:text-base"
                   required
                 />
                 {fieldState.invalid ? (
                   <FieldError
                     id="register-name-error"
                     errors={[fieldState.error]}
+                    className={authFieldErrorClassName}
                   />
                 ) : null}
               </Field>
@@ -125,11 +131,11 @@ export function RegisterForm({ callbackUrl, googleSignIn }: RegisterFormProps) {
               >
                 <FieldLabel
                   htmlFor="register-email"
-                  className="pl-3 font-heading"
+                  className="pl-3 text-primary-foreground"
                 >
                   Correo
                 </FieldLabel>
-                <Input
+                <AuthInput
                   {...field}
                   id="register-email"
                   type="email"
@@ -143,13 +149,13 @@ export function RegisterForm({ callbackUrl, googleSignIn }: RegisterFormProps) {
                   aria-errormessage={
                     fieldState.invalid ? "register-email-error" : undefined
                   }
-                  className="h-8 rounded-full bg-peephole text-coffee md:text-base"
                   required
                 />
                 {fieldState.invalid ? (
                   <FieldError
                     id="register-email-error"
                     errors={[fieldState.error]}
+                    className={authFieldErrorClassName}
                   />
                 ) : null}
               </Field>
@@ -167,7 +173,7 @@ export function RegisterForm({ callbackUrl, googleSignIn }: RegisterFormProps) {
               >
                 <FieldLabel
                   htmlFor="register-password"
-                  className="pl-3 font-heading"
+                  className="pl-3 text-primary-foreground"
                 >
                   Contraseña
                 </FieldLabel>
@@ -188,7 +194,7 @@ export function RegisterForm({ callbackUrl, googleSignIn }: RegisterFormProps) {
                 />
                 <FieldDescription
                   id="register-password-description"
-                  className="pl-3 text-xs"
+                  className="pl-3 text-xs text-primary-foreground"
                 >
                   Usa al menos 8 caracteres
                 </FieldDescription>
@@ -196,6 +202,7 @@ export function RegisterForm({ callbackUrl, googleSignIn }: RegisterFormProps) {
                   <FieldError
                     id="register-password-error"
                     errors={[fieldState.error]}
+                    className={authFieldErrorClassName}
                   />
                 ) : null}
               </Field>
@@ -213,9 +220,9 @@ export function RegisterForm({ callbackUrl, googleSignIn }: RegisterFormProps) {
               >
                 <FieldLabel
                   htmlFor="register-confirm-password"
-                  className="pl-3 font-heading"
+                  className="pl-3 text-primary-foreground"
                 >
-                  Confirmar
+                  Confirmar contraseña
                 </FieldLabel>
                 <PasswordInput
                   {...field}
@@ -236,6 +243,7 @@ export function RegisterForm({ callbackUrl, googleSignIn }: RegisterFormProps) {
                   <FieldError
                     id="register-confirm-password-error"
                     errors={[fieldState.error]}
+                    className={authFieldErrorClassName}
                   />
                 ) : null}
               </Field>
@@ -245,8 +253,8 @@ export function RegisterForm({ callbackUrl, googleSignIn }: RegisterFormProps) {
 
         <Button
           type="submit"
-          variant="accent"
-          className="h-8 w-full rounded-full font-heading focus-visible:border-peephole focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-peephole"
+          variant="highlight"
+          className={authActionClassName}
           disabled={isPending}
         >
           {isPending ? <Spinner data-icon="inline-start" /> : null}
@@ -260,7 +268,7 @@ export function RegisterForm({ callbackUrl, googleSignIn }: RegisterFormProps) {
         ¿Ya tienes cuenta?{" "}
         <Link
           href={`/login?callbackUrl=${encodeURIComponent(callbackUrl)}`}
-          className="inline-flex items-center font-heading text-peephole underline underline-offset-2 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-peephole"
+          className="inline-flex min-h-11 items-center rounded-sm font-medium text-peephole underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-peephole"
         >
           Inicia sesión
         </Link>

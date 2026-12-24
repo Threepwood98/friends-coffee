@@ -33,7 +33,7 @@ export function AdminMenuToolbar() {
           <FolderPlus data-icon="inline-start" aria-hidden />
           Añadir categoría
         </LinkButton>
-        <LinkButton href="/admin/productos/nuevo" variant="outline" size="sm">
+        <LinkButton href="/admin/productos/nuevo" variant="highlight" size="sm">
           <Plus data-icon="inline-start" aria-hidden />
           Añadir producto
         </LinkButton>

@@ -1,8 +1,6 @@
-import { cn } from "cn";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
-import { loginActionClassName } from "@/components/auth/auth-button-styles";
 import { GoogleSignInForm } from "@/components/auth/google-sign-in-form";
 import { LoginForm } from "@/components/auth/login-form";
 import { getCurrentUser } from "@/lib/auth";
@@ -48,10 +46,6 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             <GoogleSignInForm
               callbackUrl={callbackUrl}
               disabled={!isGoogleAuthConfigured}
-              buttonClassName={cn(
-                loginActionClassName,
-                "border-primary-foreground/70 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground focus-visible:border-primary-foreground dark:border-primary-foreground/70 dark:bg-transparent dark:hover:bg-primary-foreground/10",
-              )}
             />
           }
         />

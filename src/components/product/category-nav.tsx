@@ -1,8 +1,31 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+
 interface CategoryNavProps {
   categories: { name: string; slug: string }[];
 }
 
+function subscribeToFragment(onChange: () => void) {
+  window.addEventListener("hashchange", onChange);
+  return () => window.removeEventListener("hashchange", onChange);
+}
+
+function getFragment() {
+  return window.location.hash;
+}
+
+function getServerFragment() {
+  return "";
+}
+
 export function CategoryNav({ categories }: CategoryNavProps) {
+  const fragment = useSyncExternalStore(
+    subscribeToFragment,
+    getFragment,
+    getServerFragment,
+  );
+
   if (categories.length === 0) {
     return null;
   }
@@ -17,7 +40,10 @@ export function CategoryNav({ categories }: CategoryNavProps) {
           <li key={category.slug}>
             <a
               href={`#${category.slug}`}
-              className="inline-flex min-h-11 items-center rounded-full border-2 border-peephole bg-card px-4 font-heading text-sm text-coffee shadow-lg transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              aria-current={
+                fragment === `#${category.slug}` ? "location" : undefined
+              }
+              className="inline-flex min-h-11 items-center rounded-full border border-input bg-card px-4 text-sm font-medium text-card-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-[current=location]:border-peephole aria-[current=location]:bg-peephole/15 aria-[current=location]:underline aria-[current=location]:underline-offset-4"
             >
               {category.name}
             </a>

@@ -1,5 +1,8 @@
 import type { ReactNode } from "react";
 
+import { SiteLogo } from "@/components/layout/site-logo";
+import { Card, CardContent } from "@/components/ui/card";
+
 interface AuthFrameProps {
   title: string;
   children: ReactNode;
@@ -7,23 +10,18 @@ interface AuthFrameProps {
 
 export function AuthFrame({ title, children }: AuthFrameProps) {
   return (
-    <main className="relative flex min-h-svh items-center justify-center overflow-x-hidden bg-door pt-[max(1rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] sm:py-8">
-      <div className="relative z-10 w-full max-w-2xl px-[23%] py-38 sm:px-[22%] sm:py-38 md:px-[10%]">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 bg-peephole"
-          style={{
-            mask: "url('/images/friends_frame.svg') center / 100% 100% no-repeat",
-            WebkitMask:
-              "url('/images/friends_frame.svg') center / 100% 100% no-repeat",
-          }}
-        />
-
-        <div className="relative z-10 mx-auto flex min-w-0 flex-col rounded-4xl bg-door py-2 text-primary-foreground sm:px-4 sm:py-4">
-          <h1 className="sr-only">{title}</h1>
+    <main className="flex min-h-svh items-center justify-center bg-muted pt-[max(1.5rem,env(safe-area-inset-top))] pr-[max(1.5rem,env(safe-area-inset-right))] pb-[max(1.5rem,env(safe-area-inset-bottom))] pl-[max(1.5rem,env(safe-area-inset-left))]">
+      <Card className="w-full max-w-md border-t-4 border-peephole bg-door-surface p-0 text-primary-foreground">
+        <CardContent className="flex flex-col gap-5 p-6 sm:p-8">
+          <div className="self-center rounded-xl bg-primary-foreground px-4 py-2">
+            <SiteLogo />
+          </div>
+          <h1 className="text-center font-heading text-2xl text-balance">
+            {title}
+          </h1>
           {children}
-        </div>
-      </div>
+        </CardContent>
+      </Card>
     </main>
   );
 }

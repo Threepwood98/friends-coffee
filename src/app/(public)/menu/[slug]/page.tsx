@@ -134,19 +134,19 @@ export default async function ProductPage({ params }: ProductPageProps) {
             {product.name}
           </h1>
 
-          <div className="flex flex-wrap items-center gap-4 font-heading text-2xl sm:text-3xl text-coffee">
+          <div className="flex flex-wrap items-center gap-4 text-coffee">
             <span
               aria-label={`Precio: ${product.price} pesos cubanos`}
-              className="tabular-nums"
+              className="text-2xl font-semibold tabular-nums sm:text-3xl"
             >
               {formatPrice(product.price)}
             </span>
-            <div className="flex gap-4">
+            <div className="flex gap-4 text-sm tabular-nums sm:text-base">
               <span
                 className="flex items-center gap-2"
                 aria-label={`${comments.length} ${comments.length === 1 ? "comentario" : "comentarios"}`}
               >
-                <MessageCircle aria-hidden />
+                <MessageCircle className="size-5" aria-hidden />
                 <span aria-hidden>{comments.length}</span>
               </span>
               <span
@@ -155,7 +155,10 @@ export default async function ProductPage({ params }: ProductPageProps) {
               >
                 <StarIcon
                   aria-hidden
-                  className={cn(summary.average && "fill-coffee")}
+                  className={cn(
+                    "size-5",
+                    summary.average != null && "fill-sofa",
+                  )}
                 />
                 <span aria-hidden>
                   {summary.average == null
@@ -167,7 +170,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
           </div>
           <div className="flex min-w-0 flex-col">
             <h2 className="font-heading text-2xl text-coffee">Descripción:</h2>
-            <div className="bg-cream p-4 rounded-xl border-2 border-caramel">
+            <div className="rounded-xl border bg-background p-4">
               <p className="wrap-break-word text-base text-muted-foreground sm:text-lg">
                 {product.description}
               </p>

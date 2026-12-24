@@ -287,3 +287,9 @@ Status: accepted
 
 - Keep the purple login card with cream text and fields. Use a yellow primary action and a cream outline for the Google alternative. Keep the Friends lettering for the logo and heading and use Geist for the form controls. On desktop, center the logo in the frame opening; on mobile, place it above the form.
 - Keep email/password and Google in separate forms so OAuth can start without credential-field validation. Both forms carry the same validated return URL.
+
+## 2026-12-24 - Shared Visual Hierarchy
+
+- Share the cream field styles, outlined Google action, and visible keyboard focus between login and registration.
+- Use purple for brand surfaces, neutral backgrounds for content and general form fields, and yellow for the main action within a section. Keep secondary actions outlined and destructive actions red. Keep Friends lettering for branding and headings and Geist for controls.
+- Keep the menu's category navigation as fragment links. Mark the selected fragment with `aria-current="location"` and an underline so the active state does not rely on color.

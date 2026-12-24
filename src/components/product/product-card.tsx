@@ -54,8 +54,8 @@ export function ProductCard({
         {!product.available && (
           <Badge
             id={`product-${product.id}-availability`}
-            variant="destructive"
-            className="absolute top-4 right-4 border-2 border-destructive uppercase tracking-wide font-bold"
+            variant="outline"
+            className="absolute top-4 right-4 border-card bg-card/95 font-medium text-card-foreground shadow-sm"
           >
             AGOTADO
           </Badge>
@@ -79,10 +79,10 @@ export function ProductCard({
         </Link>
       </h3>
 
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-3 pt-1 font-heading text-base sm:px-4 sm:text-lg">
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-3 pt-1 text-sm sm:px-4 sm:text-base">
         <span
           aria-label={`Precio: ${product.price} pesos cubanos`}
-          className="font-heading tabular-nums"
+          className="font-semibold tabular-nums"
         >
           {formatPrice(product.price)}
         </span>
@@ -98,7 +98,7 @@ export function ProductCard({
             <StarIcon
               className={cn(
                 "size-4 stroke-3",
-                product.ratingAverage != null && "fill-current text-accent",
+                product.ratingAverage != null && "fill-sofa",
               )}
               aria-hidden
             />

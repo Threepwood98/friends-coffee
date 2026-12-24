@@ -68,7 +68,7 @@ export default async function AdminEditProductPage({
       <div>
         <LinkButton
           href="/admin/productos"
-          variant="ghost"
+          variant="outline"
           className="w-full sm:w-auto"
         >
           Volver a productos

@@ -265,7 +265,7 @@ export function CommentsSection({
             rows={3}
             aria-describedby={`comment-${productId}-count`}
             placeholder="¿Qué te ha parecido?…"
-            className="min-h-28 rounded-xl bg-background/70 p-4 md:text-base"
+            className="min-h-28 rounded-xl p-4 md:text-base"
             disabled={isSending}
           />
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -277,7 +277,7 @@ export function CommentsSection({
             </span>
             <Button
               type="submit"
-              size="sm"
+              variant="highlight"
               className="min-h-11 max-w-full"
               disabled={isSending || !text.trim()}
             >

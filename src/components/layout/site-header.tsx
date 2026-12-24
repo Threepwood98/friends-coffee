@@ -10,17 +10,17 @@ export function SiteHeader() {
   const pathname = usePathname();
 
   return (
-    <header className="flex sticky top-0 z-30 bg-primary h-16 items-center px-4 py-2 justify-between">
+    <header className="sticky top-0 z-30 flex h-(--site-header-height) items-center justify-between bg-door-surface px-4 py-2 text-primary-foreground">
       <SiteLogo />
       <Link
         href="/cuenta"
         aria-label="Mi cuenta"
         aria-current={pathname.startsWith("/cuenta") ? "page" : undefined}
         className={cn(
-          "inline-flex aspect-square h-full items-center justify-center gap-2 rounded-full border-4 border-peephole font-medium transition-colors hover:bg-cream hover:text-coffee focus-visible:outline-2 sm:px-4",
+          "inline-flex aspect-square h-full min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-primary-foreground/70 font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-peephole sm:aspect-auto sm:px-4",
           pathname.startsWith("/cuenta")
-            ? "bg-peephole text-coffee"
-            : "bg-cream text-coffee sm:bg-transparent sm:text-primary-foreground",
+            ? "border-peephole bg-peephole text-accent-foreground hover:bg-[color-mix(in_oklch,var(--peephole),var(--accent-foreground)_8%)]"
+            : "text-primary-foreground hover:bg-primary-foreground/10",
         )}
       >
         <UserRoundIcon aria-hidden />

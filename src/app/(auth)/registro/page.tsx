@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { AuthFrame } from "@/components/auth/auth-frame";
+import { authSeparatorClassName } from "@/components/auth/auth-styles";
 import { GoogleSignInForm } from "@/components/auth/google-sign-in-form";
 import { RegisterForm } from "@/components/auth/register-form";
-import { Separator } from "@/components/ui/separator";
+import { FieldSeparator } from "@/components/ui/field";
 import { getCurrentUser } from "@/lib/auth";
 import { isGoogleAuthConfigured } from "@/lib/auth.server";
 import { getSafeCallbackUrl } from "@/lib/validators/auth";
@@ -37,16 +38,12 @@ export default async function RegistrationPage({
         callbackUrl={callbackUrl}
         googleSignIn={
           <>
-            <div className="relative text-xs">
-              <Separator className="absolute inset-0 top-1/2" />
-              <span className="relative mx-auto block w-fit bg-door px-2 text-muted-foreground">
-                o continúa con
-              </span>
-            </div>
+            <FieldSeparator className={authSeparatorClassName}>
+              O continúa con
+            </FieldSeparator>
             <GoogleSignInForm
               callbackUrl={callbackUrl}
               disabled={!isGoogleAuthConfigured}
-              label="Google"
             />
           </>
         }

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LayoutDashboard, LogOut, Mail, ShieldCheck } from "lucide-react";
+import { cn } from "cn";
 
 import { logoutAction } from "@/actions/auth";
 import { FriendsWordmark } from "@/components/brand/friends-wordmark";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { requireUser } from "@/lib/auth";
 
 export const metadata: Metadata = {
@@ -38,7 +39,7 @@ export default async function AccountPage() {
         aria-label="Datos de la cuenta"
         className="grid overflow-hidden rounded-[1.75rem] border border-coffee/10 bg-card shadow-sm md:grid-cols-[0.82fr_1.18fr]"
       >
-        <div className="relative flex min-h-60 flex-col justify-between overflow-hidden bg-primary p-5 text-primary-foreground sm:min-h-72 sm:p-9">
+        <div className="relative flex min-h-60 flex-col justify-between overflow-hidden bg-door-surface p-5 text-primary-foreground sm:min-h-72 sm:p-9">
           <div
             aria-hidden
             className="absolute -top-16 -right-12 size-48 rounded-full border-[18px] border-peephole/90"
@@ -53,7 +54,7 @@ export default async function AccountPage() {
             <p className="font-heading text-3xl font-normal">
               <FriendsWordmark tone="inherit" />
             </p>
-            <p className="max-w-xs text-sm leading-6 text-primary-foreground/80">
+            <p className="max-w-xs text-sm leading-6 text-primary-foreground">
               Cafés, comentarios y valoraciones desde tu mesa favorita.
             </p>
           </div>
@@ -95,9 +96,12 @@ export default async function AccountPage() {
             {user.role === "ADMIN" ? (
               <Link
                 href="/admin"
-                className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-5 text-sm font-medium text-primary transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className={cn(
+                  buttonVariants({ variant: "highlight" }),
+                  "flex-1 px-5",
+                )}
               >
-                <LayoutDashboard className="size-4" aria-hidden />
+                <LayoutDashboard data-icon="inline-start" aria-hidden />
                 Ir al panel
               </Link>
             ) : null}

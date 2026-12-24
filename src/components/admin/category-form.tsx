@@ -98,7 +98,12 @@ export function CategoryForm({ category }: CategoryFormProps) {
       </FieldGroup>
 
       <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-        <Button type="submit" className="w-full sm:w-auto" disabled={isPending}>
+        <Button
+          type="submit"
+          variant="highlight"
+          className="w-full sm:w-auto"
+          disabled={isPending}
+        >
           {isPending ? <Spinner data-icon="inline-start" /> : null}
           {isPending
             ? "Guardando…"
@@ -109,7 +114,7 @@ export function CategoryForm({ category }: CategoryFormProps) {
         {category ? (
           <LinkButton
             href="/admin/categorias"
-            variant="ghost"
+            variant="outline"
             className="w-full sm:w-auto"
           >
             Cancelar

@@ -5,6 +5,10 @@ import { EyeIcon, EyeOffIcon } from "lucide-react";
 import { useState, type ComponentProps } from "react";
 
 import {
+  authInputClassName,
+  authInputGroupClassName,
+} from "@/components/auth/auth-styles";
+import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
@@ -25,18 +29,13 @@ export function PasswordInput({
     : "Mostrar contraseña";
 
   return (
-    <InputGroup
-      className={cn(
-        "h-12 rounded-full bg-peephole dark:bg-peephole",
-        className,
-      )}
-    >
+    <InputGroup className={cn(authInputGroupClassName, className)}>
       <InputGroupInput
         {...props}
         id={id}
         type={isVisible ? "text" : "password"}
         disabled={disabled}
-        className="h-full text-accent-foreground placeholder:text-accent-foreground/70"
+        className={authInputClassName}
       />
       <InputGroupAddon
         align="inline-end"

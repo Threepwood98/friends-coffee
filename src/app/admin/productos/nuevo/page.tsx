@@ -33,7 +33,11 @@ export default async function AdminNewProductPage() {
           </p>
         </div>
         <div>
-          <LinkButton href="/admin/categorias" className="w-full sm:w-auto">
+          <LinkButton
+            href="/admin/categorias"
+            variant="highlight"
+            className="w-full sm:w-auto"
+          >
             Crear una categoría
           </LinkButton>
         </div>

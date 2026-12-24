@@ -1,7 +1,6 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { cn } from "cn";
 import { CircleAlertIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -9,7 +8,13 @@ import { startTransition, useActionState, type ReactNode } from "react";
 import { Controller, useForm } from "react-hook-form";
 
 import { loginAction } from "@/actions/auth";
-import { loginActionClassName } from "@/components/auth/auth-button-styles";
+import { AuthInput } from "@/components/auth/auth-input";
+import {
+  authActionClassName,
+  authErrorClassName,
+  authFieldErrorClassName,
+  authSeparatorClassName,
+} from "@/components/auth/auth-styles";
 import { PasswordInput } from "@/components/auth/password-input";
 import { SiteLogo } from "@/components/layout/site-logo";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -23,7 +28,6 @@ import {
   FieldLabel,
   FieldSeparator,
 } from "@/components/ui/field";
-import { InputGroup, InputGroupInput } from "@/components/ui/input-group";
 import { Spinner } from "@/components/ui/spinner";
 import {
   loginSchema,
@@ -38,12 +42,6 @@ interface LoginFormProps {
 }
 
 const initialState: AuthActionState = {};
-
-const loginInputGroupClassName =
-  "h-12 rounded-full bg-primary-foreground dark:bg-primary-foreground has-[[data-slot=input-group-control]:focus-visible]:border-accent-foreground has-[[data-slot=input-group-control]:focus-visible]:ring-0 has-[[data-slot=input-group-control]:focus-visible]:outline-2 has-[[data-slot=input-group-control]:focus-visible]:outline-offset-2 has-[[data-slot=input-group-control]:focus-visible]:outline-peephole has-[[data-slot=input-group-control]:focus-visible]:outline-solid";
-
-const loginErrorClassName =
-  "bg-primary-foreground [--destructive:oklch(0.52_0.21_27.325)]";
 
 export function LoginForm({
   callbackUrl,
@@ -72,7 +70,7 @@ export function LoginForm({
   }
 
   return (
-    <Card className="bg-(--login-surface) p-0 text-primary-foreground [--login-surface:var(--door)] dark:[--login-surface:color-mix(in_oklch,var(--door),var(--accent-foreground)_30%)]">
+    <Card className="bg-door-surface p-0 text-primary-foreground">
       <CardContent className="grid p-0 md:grid-cols-2">
         <div className="flex min-w-0 flex-col gap-5 p-6 md:p-8">
           <div className="self-center md:hidden">
@@ -82,7 +80,7 @@ export function LoginForm({
             Te damos la bienvenida
           </h1>
           {message ? (
-            <Alert variant="destructive" className={loginErrorClassName}>
+            <Alert variant="destructive" className={authErrorClassName}>
               <CircleAlertIcon />
               <AlertTitle>No hemos podido iniciar sesión</AlertTitle>
               <AlertDescription>{message}</AlertDescription>
@@ -111,32 +109,26 @@ export function LoginForm({
                     >
                       Correo
                     </FieldLabel>
-                    <InputGroup className={loginInputGroupClassName}>
-                      <InputGroupInput
-                        {...field}
-                        id="login-email"
-                        type="email"
-                        autoComplete="email"
-                        inputMode="email"
-                        spellCheck={false}
-                        placeholder="unagi@pivot.cat"
-                        disabled={isPending}
-                        aria-invalid={fieldState.invalid}
-                        aria-errormessage={
-                          fieldState.invalid ? "login-email-error" : undefined
-                        }
-                        className="h-full text-accent-foreground placeholder:text-accent-foreground/70"
-                        required
-                      />
-                    </InputGroup>
+                    <AuthInput
+                      {...field}
+                      id="login-email"
+                      type="email"
+                      autoComplete="email"
+                      inputMode="email"
+                      spellCheck={false}
+                      placeholder="unagi@pivot.cat"
+                      disabled={isPending}
+                      aria-invalid={fieldState.invalid}
+                      aria-errormessage={
+                        fieldState.invalid ? "login-email-error" : undefined
+                      }
+                      required
+                    />
                     {fieldState.invalid ? (
                       <FieldError
                         id="login-email-error"
                         errors={[fieldState.error]}
-                        className={cn(
-                          loginErrorClassName,
-                          "rounded-md px-3 py-1",
-                        )}
+                        className={authFieldErrorClassName}
                       />
                     ) : null}
                   </Field>
@@ -160,10 +152,6 @@ export function LoginForm({
                     </FieldLabel>
                     <PasswordInput
                       {...field}
-                      className={cn(
-                        loginInputGroupClassName,
-                        "[&_button:enabled]:cursor-pointer",
-                      )}
                       id="login-password"
                       autoComplete="current-password"
                       placeholder="●●●●●●●●"
@@ -178,10 +166,7 @@ export function LoginForm({
                       <FieldError
                         id="login-password-error"
                         errors={[fieldState.error]}
-                        className={cn(
-                          loginErrorClassName,
-                          "rounded-md px-3 py-1",
-                        )}
+                        className={authFieldErrorClassName}
                       />
                     ) : null}
                   </Field>
@@ -191,11 +176,8 @@ export function LoginForm({
               <Field>
                 <Button
                   type="submit"
-                  variant="accent"
-                  className={cn(
-                    loginActionClassName,
-                    "bg-peephole hover:bg-[color-mix(in_oklch,var(--peephole),var(--accent-foreground)_8%)]",
-                  )}
+                  variant="highlight"
+                  className={authActionClassName}
                   disabled={isPending}
                 >
                   {isPending ? <Spinner data-icon="inline-start" /> : null}
@@ -206,7 +188,7 @@ export function LoginForm({
           </form>
           {googleSignIn ? (
             <>
-              <FieldSeparator className="*:data-[slot=field-separator-content]:bg-(--login-surface) *:data-[slot=field-separator-content]:text-primary-foreground **:data-[slot=separator]:bg-peephole/40">
+              <FieldSeparator className={authSeparatorClassName}>
                 O continúa con
               </FieldSeparator>
               {googleSignIn}
