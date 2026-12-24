@@ -1,13 +1,8 @@
 import type { Metadata } from "next";
-import { FolderOpen, Pencil } from "lucide-react";
-
-import { deleteCategoryAction } from "@/actions/categories";
+import { CategoriesTable } from "@/components/admin/categories-table";
 import { CategoryForm } from "@/components/admin/category-form";
-import { ConfirmDeleteButton } from "@/components/admin/confirm-delete-button";
-import { LinkButton } from "@/components/admin/link-button";
 import {
   Card,
-  CardAction,
   CardContent,
   CardDescription,
   CardHeader,
@@ -21,8 +16,11 @@ export const metadata: Metadata = {
   description: "Gestión de las secciones de la carta.",
 };
 
-export default async function AdminCategoriesPage() {
+export default async function AdminCategoriesPage({
+  searchParams,
+}: PageProps<"/admin/categorias">) {
   await requireAdmin();
+  const { saved } = await searchParams;
   const prisma = await getPrisma();
   const categories = await prisma.category.findMany({
     orderBy: [{ position: "asc" }, { name: "asc" }],
@@ -44,6 +42,14 @@ export default async function AdminCategoriesPage() {
         </p>
       </div>
 
+      {saved === "created" || saved === "updated" ? (
+        <p role="status" className="rounded-lg border bg-card p-3 text-sm">
+          {saved === "created"
+            ? "Categoría creada."
+            : "Cambios de la categoría guardados."}
+        </p>
+      ) : null}
+
       <div className="grid min-w-0 gap-6 lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-8">
         <Card className="min-w-0 lg:self-start">
           <CardHeader>
@@ -59,60 +65,7 @@ export default async function AdminCategoriesPage() {
           aria-label="Categorías existentes"
           className="flex min-w-0 flex-col gap-4"
         >
-          {categories.length === 0 ? (
-            <Card>
-              <CardHeader>
-                <CardTitle>No hay categorías</CardTitle>
-                <CardDescription>
-                  Crea la primera con el formulario.
-                </CardDescription>
-              </CardHeader>
-            </Card>
-          ) : (
-            <ul className="flex min-w-0 flex-col gap-4">
-              {categories.map((category) => (
-                <li key={category.id} className="min-w-0">
-                  <Card>
-                    <CardHeader className="min-w-0">
-                      <CardTitle className="break-words">
-                        {category.name}
-                      </CardTitle>
-                      <CardDescription className="break-all">
-                        /menu/{category.slug} · posición {category.position}
-                      </CardDescription>
-                      <CardAction>
-                        <FolderOpen
-                          className="size-5 text-muted-foreground"
-                          aria-hidden
-                        />
-                      </CardAction>
-                    </CardHeader>
-                    <CardContent className="flex flex-wrap items-start gap-2">
-                      <span className="inline-flex items-center rounded-lg bg-muted px-2.5 py-1 text-sm font-medium text-muted-foreground">
-                        {category._count.products}{" "}
-                        {category._count.products === 1
-                          ? "producto"
-                          : "productos"}
-                      </span>
-                      <LinkButton
-                        href={`/admin/categorias/${category.id}/editar`}
-                        variant="outline"
-                        aria-label={`Editar ${category.name}`}
-                      >
-                        <Pencil data-icon="inline-start" aria-hidden />
-                        Editar
-                      </LinkButton>
-                      <ConfirmDeleteButton
-                        title="Borrar"
-                        itemLabel={category.name}
-                        onConfirm={() => deleteCategoryAction(category.id)}
-                      />
-                    </CardContent>
-                  </Card>
-                </li>
-              ))}
-            </ul>
-          )}
+          <CategoriesTable categories={categories} />
         </section>
       </div>
     </div>

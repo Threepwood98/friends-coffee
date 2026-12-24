@@ -260,7 +260,7 @@ Status: accepted
 
 ## 2026-12-08 - Admin management from the public menu
 
-Status: accepted
+Status: superseded by "2026-12-24 - Dedicated administration panel"
 
 - Admins land on `/menu` after login and registration. The special-case redirect
   to `/admin` is removed; `getSafeCallbackUrl` still validates the destination
@@ -293,3 +293,14 @@ Status: accepted
 - Share the cream field styles, outlined Google action, and visible keyboard focus between login and registration.
 - Use purple for brand surfaces, neutral backgrounds for content and general form fields, and yellow for the main action within a section. Keep secondary actions outlined and destructive actions red. Keep Friends lettering for branding and headings and Geist for controls.
 - Keep the menu's category navigation as fragment links. Mark the selected fragment with `aria-current="location"` and an underline so the active state does not rely on color.
+
+## 2026-12-24 - Dedicated administration panel
+
+- Keep `/menu` static with its five-minute revalidation interval and no admin session lookup or catalog controls in the public UI. Admins can enter the panel from `/cuenta`; sign-in still respects the requested return URL.
+- Keep product and category creation, editing, and single and bulk deletion in `/admin`. Return to the relevant list after saving, show confirmation there, and invalidate the public menu, product pages, and sitemap.
+- Use a separate server-authorized moderation action in `/admin/comentarios`. The public removal action only lets users delete their own comments, including when the author is an admin.
+
+## 2026-12-24 - Catalog management tables
+
+- Use shadcn's Base UI table primitives with TanStack Table for the admin catalog. Pagination, filtering, and sorting run on the client over the lightweight lists loaded by the protected pages; mutations continue to use the existing Server Actions.
+- The header checkbox selects the current page. Preserve selection by item ID across pages and filters, and explicitly show how many selections fall outside the active filter before a bulk deletion.

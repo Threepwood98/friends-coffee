@@ -1,0 +1,286 @@
+"use client";
+
+import {
+  columnFilteringFeature,
+  createFilteredRowModel,
+  createPaginatedRowModel,
+  createSortedRowModel,
+  filterFn_equalsString,
+  filterFn_includesString,
+  rowPaginationFeature,
+  rowSelectionFeature,
+  rowSortingFeature,
+  sortFn_basic,
+  sortFn_text,
+  tableFeatures,
+  useTable,
+  type ColumnDef,
+} from "@tanstack/react-table";
+import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+import { useState } from "react";
+
+import { BulkDeleteControls } from "@/components/admin/bulk-delete-controls";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+
+const features = tableFeatures({
+  columnFilteringFeature,
+  rowPaginationFeature,
+  rowSelectionFeature,
+  rowSortingFeature,
+  filteredRowModel: createFilteredRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+  sortedRowModel: createSortedRowModel(),
+  filterFns: {
+    includesString: filterFn_includesString,
+    equalsString: filterFn_equalsString,
+  },
+  sortFns: { basic: sortFn_basic, text: sortFn_text },
+});
+
+export type AdminTableFeatures = typeof features;
+
+interface TableFilter {
+  columnId: string;
+  label: string;
+  options: { value: string; label: string }[];
+}
+
+interface AdminDataTableProps<T extends { id: string; name: string }> {
+  data: T[];
+  columns: ColumnDef<AdminTableFeatures, T>[];
+  label: string;
+  searchLabel: string;
+  filters?: TableFilter[];
+  deleteAction: (
+    ids: string[],
+  ) => Promise<{ message: string; deletedIds: string[] }>;
+}
+
+export function AdminDataTable<T extends { id: string; name: string }>({
+  data,
+  columns,
+  label,
+  searchLabel,
+  filters = [],
+  deleteAction,
+}: AdminDataTableProps<T>) {
+  const [isConfirming, setIsConfirming] = useState(false);
+  const table = useTable({
+    features,
+    data,
+    columns,
+    getRowId: (row) => row.id,
+  });
+
+  const rows = table.getRowModel().rows;
+  const selected = table.getSelectedRowModel().rows;
+  const hiddenCount =
+    selected.length - table.getFilteredSelectedRowModel().rows.length;
+  const pageCount = table.getPageCount();
+  const nameColumn = table.getColumn("name");
+
+  return (
+    <div className="flex min-w-0 flex-col gap-4">
+      <fieldset
+        className="flex min-w-0 flex-wrap items-center gap-3"
+        disabled={isConfirming}
+        aria-label={`Filtros de ${label.toLowerCase()}`}
+      >
+        <Input
+          type="search"
+          aria-label={searchLabel}
+          placeholder={searchLabel}
+          className="sm:max-w-64"
+          value={String(nameColumn?.getFilterValue() ?? "")}
+          onChange={(event) => nameColumn?.setFilterValue(event.target.value)}
+        />
+        {filters.map(({ columnId, label: filterLabel, options }) => {
+          const column = table.getColumn(columnId);
+          return (
+            <select
+              key={columnId}
+              aria-label={filterLabel}
+              className="h-12 min-w-0 max-w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              value={String(column?.getFilterValue() ?? "")}
+              onChange={(event) =>
+                column?.setFilterValue(event.target.value || undefined)
+              }
+            >
+              <option value="">{filterLabel}: todas</option>
+              {options.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          );
+        })}
+        {table.state.columnFilters.length > 0 ? (
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => table.resetColumnFilters()}
+          >
+            Limpiar filtros
+          </Button>
+        ) : null}
+      </fieldset>
+      <fieldset
+        className="min-w-0 rounded-xl border bg-card"
+        disabled={isConfirming}
+        aria-label={label}
+      >
+        <Table aria-label={label}>
+          <TableHeader className="bg-muted/50">
+            {table.getHeaderGroups().map((group) => (
+              <TableRow key={group.id}>
+                <TableHead className="w-12">
+                  <Checkbox
+                    aria-label="Seleccionar toda la página"
+                    checked={table.getIsAllPageRowsSelected()}
+                    indeterminate={
+                      table.getIsSomePageRowsSelected() &&
+                      !table.getIsAllPageRowsSelected()
+                    }
+                    disabled={isConfirming || rows.length === 0}
+                    onCheckedChange={(checked) =>
+                      table.toggleAllPageRowsSelected(checked)
+                    }
+                    className="mx-auto size-5 after:-inset-y-3"
+                  />
+                </TableHead>
+                {group.headers.map((header) => {
+                  const direction = header.column.getIsSorted();
+                  const SortIcon =
+                    direction === "asc"
+                      ? ArrowUp
+                      : direction === "desc"
+                        ? ArrowDown
+                        : ArrowUpDown;
+                  return (
+                    <TableHead
+                      key={header.id}
+                      aria-sort={
+                        direction === "asc"
+                          ? "ascending"
+                          : direction === "desc"
+                            ? "descending"
+                            : undefined
+                      }
+                    >
+                      {header.column.getCanSort() ? (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() =>
+                            header.column.toggleSorting(direction === "asc")
+                          }
+                        >
+                          <table.FlexRender header={header} />
+                          <SortIcon data-icon="inline-end" aria-hidden />
+                        </Button>
+                      ) : (
+                        <table.FlexRender header={header} />
+                      )}
+                    </TableHead>
+                  );
+                })}
+              </TableRow>
+            ))}
+          </TableHeader>
+          <TableBody>
+            {rows.length ? (
+              rows.map((row) => (
+                <TableRow
+                  key={row.id}
+                  data-state={row.getIsSelected() ? "selected" : undefined}
+                >
+                  <TableCell>
+                    <Checkbox
+                      aria-label={`Seleccionar ${row.original.name}`}
+                      checked={row.getIsSelected()}
+                      onCheckedChange={(checked) => row.toggleSelected(checked)}
+                      disabled={isConfirming}
+                      className="mx-auto size-5 after:-inset-y-3"
+                    />
+                  </TableCell>
+                  {row.getAllCells().map((cell) => (
+                    <TableCell key={cell.id}>
+                      <table.FlexRender cell={cell} />
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))
+            ) : (
+              <TableRow>
+                <TableCell
+                  colSpan={columns.length + 1}
+                  className="h-24 text-center text-muted-foreground"
+                >
+                  {data.length
+                    ? "No hay resultados para estos filtros."
+                    : "Todavía no hay elementos."}
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </fieldset>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p role="status" className="text-sm text-muted-foreground">
+          {pageCount
+            ? `Página ${table.state.pagination.pageIndex + 1} de ${pageCount}`
+            : "0 resultados"}
+        </p>
+        <div className="flex gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isConfirming || !table.getCanPreviousPage()}
+            onClick={() => table.previousPage()}
+          >
+            Anterior
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isConfirming || !table.getCanNextPage()}
+            onClick={() => table.nextPage()}
+          >
+            Siguiente
+          </Button>
+        </div>
+      </div>
+      <BulkDeleteControls
+        selectedIds={selected.map((row) => row.id)}
+        hiddenCount={hiddenCount}
+        isConfirming={isConfirming}
+        onConfirmingChange={setIsConfirming}
+        deleteAction={deleteAction}
+        onDeleted={(deletedIds, complete) => {
+          if (complete) {
+            table.resetRowSelection();
+            return;
+          }
+          const deleted = new Set(deletedIds);
+          table.setRowSelection((current) =>
+            Object.fromEntries(
+              Object.entries(current).filter(([id]) => !deleted.has(id)),
+            ),
+          );
+        }}
+      />
+    </div>
+  );
+}

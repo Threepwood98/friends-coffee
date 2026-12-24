@@ -113,7 +113,7 @@ export function RatingSection({
     >
       <h2
         id="rating-heading"
-        className="font-heading text-2xl font-normal text-coffee"
+        className="font-heading text-lg text-coffee"
       >
         Tu valoración:
       </h2>

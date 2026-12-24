@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { deleteCommentAction } from "@/actions/comments";
+import { moderateCommentAction } from "@/actions/comments";
 import { ConfirmDeleteButton } from "@/components/admin/confirm-delete-button";
 import {
   Card,
@@ -88,7 +88,10 @@ export default async function AdminCommentsPage() {
                     <ConfirmDeleteButton
                       title="Borrar comentario"
                       itemLabel={`comentario de ${comment.user.name ?? "Cliente"} sobre ${comment.product.name}`}
-                      onConfirm={() => deleteCommentAction(comment.id)}
+                      onConfirmAction={moderateCommentAction.bind(
+                        null,
+                        comment.id,
+                      )}
                     />
                   </div>
                 </CardContent>

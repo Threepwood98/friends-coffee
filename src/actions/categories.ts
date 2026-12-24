@@ -1,7 +1,6 @@
 "use server";
 
 import { Prisma } from "@prisma/client";
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { requireAdmin } from "@/lib/auth";
@@ -10,6 +9,7 @@ import {
   partitionCategoriesForDeletion,
 } from "@/lib/admin-menu";
 import { getPrisma } from "@/lib/prisma";
+import { revalidateCatalog } from "@/lib/revalidate-catalog";
 import {
   bulkDeleteSchema,
   categoryFormSchema,
@@ -34,10 +34,6 @@ function resolveCategorySlug(input: CategoryFormInput): string {
   const trimmedSlug = input.slug.trim();
 
   return trimmedSlug !== "" ? trimmedSlug : slugify(input.name);
-}
-
-function revalidateCatalog() {
-  revalidatePath("/menu", "layout");
 }
 
 export async function createCategoryAction(
@@ -79,7 +75,7 @@ export async function createCategoryAction(
   }
 
   revalidateCatalog();
-  redirect("/menu");
+  redirect("/admin/categorias?saved=created");
 }
 
 export async function updateCategoryAction(
@@ -131,7 +127,7 @@ export async function updateCategoryAction(
 
   revalidateCatalog();
 
-  redirect("/menu");
+  redirect("/admin/categorias?saved=updated");
 }
 
 export async function deleteCategoryAction(

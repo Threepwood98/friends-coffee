@@ -16,7 +16,6 @@ import type {
 
 const GUEST_STATE: MyInteractionState = {
   isAuthed: false,
-  isAdmin: false,
   rating: null,
   likedCommentIds: [],
   userId: null,

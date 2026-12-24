@@ -1,7 +1,6 @@
 "use server";
 
 import { Prisma } from "@prisma/client";
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { requireAdmin } from "@/lib/auth";
@@ -13,6 +12,7 @@ import {
   type ProductImageUploadSignature,
 } from "@/lib/cloudinary";
 import { getPrisma } from "@/lib/prisma";
+import { revalidateCatalog } from "@/lib/revalidate-catalog";
 import {
   bulkDeleteSchema,
   firstZodMessage,
@@ -46,10 +46,6 @@ function resolveProductSlug(input: ProductFormInput): string {
   const trimmedSlug = input.slug.trim();
 
   return trimmedSlug !== "" ? trimmedSlug : slugify(input.name);
-}
-
-function revalidateCatalog() {
-  revalidatePath("/menu", "layout");
 }
 
 export async function deleteProductAction(
@@ -174,7 +170,7 @@ export async function createProductAction(
   }
 
   revalidateCatalog();
-  redirect("/menu");
+  redirect("/admin/productos?saved=created");
 }
 
 export async function updateProductAction(
@@ -250,7 +246,7 @@ export async function updateProductAction(
 
   revalidateCatalog();
 
-  redirect("/menu");
+  redirect("/admin/productos?saved=updated");
 }
 
 export async function getProductUploadSignatureAction(): Promise<UploadSignatureActionState> {

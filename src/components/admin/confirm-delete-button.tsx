@@ -2,25 +2,27 @@
 
 import { LoaderCircle, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 
 interface ConfirmDeleteButtonProps {
-  onConfirm: () => Promise<unknown>;
+  onConfirmAction: () => Promise<{ message: string }>;
   title?: string;
   itemLabel: string;
+  renderTrigger?: (onConfirm: () => void) => ReactNode;
 }
 
 export function ConfirmDeleteButton({
-  onConfirm,
+  onConfirmAction,
   title,
   itemLabel,
+  renderTrigger,
 }: ConfirmDeleteButtonProps) {
   const [isConfirming, setIsConfirming] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
+  const triggerRef = useRef<HTMLDivElement>(null);
   const confirmRef = useRef<HTMLButtonElement>(null);
   const shouldRestoreFocusRef = useRef(false);
   const router = useRouter();
@@ -33,7 +35,7 @@ export function ConfirmDeleteButton({
 
     if (shouldRestoreFocusRef.current) {
       shouldRestoreFocusRef.current = false;
-      triggerRef.current?.focus();
+      triggerRef.current?.querySelector("button")?.focus();
     }
   }, [isConfirming]);
 
@@ -52,18 +54,13 @@ export function ConfirmDeleteButton({
     setError(null);
 
     try {
-      const result = await onConfirm();
+      const { message } = await onConfirmAction();
 
-      if (result && typeof result === "object" && "message" in result) {
-        const message = (result as { message?: string }).message;
-
-        if (message) {
-          setError(message);
-          setIsDeleting(false);
-          shouldRestoreFocusRef.current = true;
-          setIsConfirming(false);
-          return;
-        }
+      if (message) {
+        setError(message);
+        shouldRestoreFocusRef.current = true;
+        setIsConfirming(false);
+        return;
       }
 
       setIsConfirming(false);
@@ -130,19 +127,22 @@ export function ConfirmDeleteButton({
   }
 
   return (
-    <div className="flex flex-col items-start gap-2">
-      <Button
-        ref={triggerRef}
-        type="button"
-        variant="ghost"
-        size="sm"
-        className="min-h-11 text-destructive hover:text-destructive"
-        aria-label={`${title ?? "Eliminar"} ${itemLabel}`}
-        onClick={beginConfirm}
-      >
-        <Trash2 data-icon="inline-start" aria-hidden />
-        {title ?? "Eliminar"}
-      </Button>
+    <div ref={triggerRef} className="flex flex-col items-start gap-2">
+      {renderTrigger ? (
+        renderTrigger(beginConfirm)
+      ) : (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="min-h-11 text-destructive hover:text-destructive"
+          aria-label={`${title ?? "Eliminar"} ${itemLabel}`}
+          onClick={beginConfirm}
+        >
+          <Trash2 data-icon="inline-start" aria-hidden />
+          {title ?? "Eliminar"}
+        </Button>
+      )}
 
       {error && !isConfirming ? (
         <p role="alert" className="text-sm break-words text-destructive">

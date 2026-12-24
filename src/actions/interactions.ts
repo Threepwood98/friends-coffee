@@ -5,7 +5,6 @@ import { getPrisma } from "@/lib/prisma";
 
 export interface MyInteractionState {
   isAuthed: boolean;
-  isAdmin: boolean;
   rating: number | null;
   likedCommentIds: string[];
   userId: string | null;
@@ -19,7 +18,6 @@ export async function getMyInteractionState(
   if (!user) {
     return {
       isAuthed: false,
-      isAdmin: false,
       rating: null,
       likedCommentIds: [],
       userId: null,
@@ -40,7 +38,6 @@ export async function getMyInteractionState(
 
   return {
     isAuthed: true,
-    isAdmin: user.role === "ADMIN",
     rating: rating?.value ?? null,
     likedCommentIds: likes.map((like) => like.commentId),
     userId: user.id,

@@ -3,7 +3,7 @@
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 
-import { requireUser } from "@/lib/auth";
+import { requireAdmin, requireUser } from "@/lib/auth";
 import {
   createProductComment,
   deleteProductComment,
@@ -79,14 +79,29 @@ export async function deleteCommentAction(
   commentId: string,
 ): Promise<DeleteCommentActionState> {
   const user = await requireUser();
+  return deleteComment(commentId, user.id, "USER");
+}
+
+export async function moderateCommentAction(
+  commentId: string,
+): Promise<DeleteCommentActionState> {
+  const admin = await requireAdmin();
+  return deleteComment(commentId, admin.id, "ADMIN");
+}
+
+async function deleteComment(
+  commentId: string,
+  actorId: string,
+  actorRole: "USER" | "ADMIN",
+): Promise<DeleteCommentActionState> {
   const prisma = await getPrisma();
   const commentSlug = await getCommentProductSlug(prisma, commentId);
 
   try {
     const deleted = await deleteProductComment(prisma, {
       commentId,
-      actorId: user.id,
-      actorRole: user.role,
+      actorId,
+      actorRole,
     });
 
     if (!deleted) {

@@ -203,7 +203,7 @@ export function CommentsSection({
   }
 
   const canDelete = (comment: ProductCommentDto) =>
-    state.isAdmin || (isHydrated && comment.authorId === state.userId);
+    isHydrated && comment.authorId === state.userId;
 
   const displayedItems = items
     .map((comment) => ({ ...comment, ...getLikeState(comment) }))
@@ -222,7 +222,7 @@ export function CommentsSection({
         ref={headingRef}
         id="comments-heading"
         tabIndex={-1}
-        className="font-heading text-2xl font-normal text-coffee focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className="font-heading text-lg text-coffee focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
         Comentarios:
       </h2>

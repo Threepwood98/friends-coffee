@@ -130,18 +130,18 @@ export default async function ProductPage({ params }: ProductPageProps) {
         </div>
 
         <div className="flex min-w-0 px-4 w-full flex-col justify-center gap-2 sm:py-2 lg:py-4">
-          <h1 className="font-heading text-3xl text-coffee sm:text-4xl lg:text-5xl">
+          <h1 className="font-heading text-2xl text-coffee sm:text-3xl lg:text-4xl">
             {product.name}
           </h1>
 
           <div className="flex flex-wrap items-center gap-4 text-coffee">
             <span
               aria-label={`Precio: ${product.price} pesos cubanos`}
-              className="text-2xl font-semibold tabular-nums sm:text-3xl"
+              className="text-lg tabular-nums sm:text-2xl"
             >
               {formatPrice(product.price)}
             </span>
-            <div className="flex gap-4 text-sm tabular-nums sm:text-base">
+            <div className="flex gap-4 text-lg tabular-nums sm:text-2xl">
               <span
                 className="flex items-center gap-2"
                 aria-label={`${comments.length} ${comments.length === 1 ? "comentario" : "comentarios"}`}
@@ -169,7 +169,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
             </div>
           </div>
           <div className="flex min-w-0 flex-col">
-            <h2 className="font-heading text-2xl text-coffee">Descripción:</h2>
+            <h2 className="font-heading text-lg text-coffee">Descripción:</h2>
             <div className="rounded-xl border bg-background p-4">
               <p className="wrap-break-word text-base text-muted-foreground sm:text-lg">
                 {product.description}

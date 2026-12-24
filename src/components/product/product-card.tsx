@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { MessageCircle, StarIcon } from "lucide-react";
 import { cn } from "cn";
-import type { ReactNode } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -19,14 +18,12 @@ interface ProductCardProps {
   categorySlug: string;
   priority?: boolean;
   className?: string;
-  adminActions?: ReactNode;
 }
 
 export function ProductCard({
   product,
   categorySlug,
   className,
-  adminActions,
 }: ProductCardProps) {
   const ratingLabel =
     product.ratingAverage == null
@@ -60,11 +57,6 @@ export function ProductCard({
             AGOTADO
           </Badge>
         )}
-        {adminActions ? (
-          <div className="absolute top-2 left-2 z-20 rounded-full bg-card/95 p-1 shadow-sm">
-            {adminActions}
-          </div>
-        ) : null}
       </div>
 
       <h3 className="px-3 pt-2 text-center font-heading text-base leading-tight sm:px-4 sm:text-lg">
