@@ -8,11 +8,11 @@ export function SiteLogo() {
     <Link
       href="/menu"
       aria-label="Friends Coffee — Menú"
-      className="flex flex-col"
+      className="flex flex-col items-center"
     >
       <Image
         src="/images/friends_logo.svg"
-        alt="logo"
+        alt=""
         width={1186}
         height={196}
         loading="eager"

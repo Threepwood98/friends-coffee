@@ -1,16 +1,21 @@
+import { cn } from "cn";
+
 import { signInWithGoogleAction } from "@/actions/auth";
+import { authSubmitButtonClassName } from "@/components/auth/auth-button-styles";
 import { Button } from "@/components/ui/button";
 
 interface GoogleSignInFormProps {
   callbackUrl: string;
   disabled?: boolean;
   label?: string;
+  buttonClassName?: string;
 }
 
 export function GoogleSignInForm({
   callbackUrl,
   disabled = false,
   label = "Google",
+  buttonClassName,
 }: GoogleSignInFormProps) {
   return (
     <form action={disabled ? undefined : signInWithGoogleAction}>
@@ -18,7 +23,7 @@ export function GoogleSignInForm({
       <Button
         type="submit"
         variant="outline"
-        className="h-8 w-full rounded-full bg-peephole text-center font-heading text-coffee hover:bg-peephole/90 focus-visible:border-peephole focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-peephole"
+        className={cn(authSubmitButtonClassName, buttonClassName)}
         disabled={disabled}
       >
         {label}

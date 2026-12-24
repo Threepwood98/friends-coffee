@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "cn";
 import { EyeIcon, EyeOffIcon } from "lucide-react";
 import { useState, type ComponentProps } from "react";
 
@@ -10,33 +11,43 @@ import {
   InputGroupInput,
 } from "@/components/ui/input-group";
 
-type PasswordInputProps = Omit<
-  ComponentProps<typeof InputGroupInput>,
-  "className" | "type"
->;
+type PasswordInputProps = Omit<ComponentProps<typeof InputGroupInput>, "type">;
 
-export function PasswordInput({ disabled, id, ...props }: PasswordInputProps) {
+export function PasswordInput({
+  className,
+  disabled,
+  id,
+  ...props
+}: PasswordInputProps) {
   const [isVisible, setIsVisible] = useState(false);
   const visibilityLabel = isVisible
     ? "Ocultar contraseña"
     : "Mostrar contraseña";
 
   return (
-    <InputGroup className="rounded-full bg-peephole text-coffee h-full">
+    <InputGroup
+      className={cn(
+        "h-12 rounded-full bg-peephole dark:bg-peephole",
+        className,
+      )}
+    >
       <InputGroupInput
         {...props}
         id={id}
         type={isVisible ? "text" : "password"}
         disabled={disabled}
-        className="text-coffee"
+        className="h-full text-accent-foreground placeholder:text-accent-foreground/70"
       />
-      <InputGroupAddon align="inline-end">
+      <InputGroupAddon
+        align="inline-end"
+        className="py-0 pr-px has-[>button]:mr-0"
+      >
         <InputGroupButton
           type="button"
           size="icon-sm"
-          className="rounded-full"
+          className="size-11 rounded-full text-accent-foreground hover:bg-accent-foreground/10 hover:text-accent-foreground focus-visible:border-accent-foreground focus-visible:ring-accent-foreground dark:hover:bg-accent-foreground/10"
           aria-controls={id}
-          aria-label={visibilityLabel}
+          aria-label="Mostrar contraseña"
           aria-pressed={isVisible}
           title={visibilityLabel}
           disabled={disabled}

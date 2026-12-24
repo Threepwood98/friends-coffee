@@ -114,16 +114,21 @@ export async function signInWithGoogleAction(formData: FormData) {
 
   const callbackURL = getSafeCallbackUrl(formData.get("callbackUrl"));
   const errorCallbackURL = `/login?callbackUrl=${encodeURIComponent(callbackURL)}`;
-  const result = await auth.api.signInSocial({
-    body: {
-      provider: "google",
-      callbackURL,
-      errorCallbackURL,
-    },
-    headers: await headers(),
-  });
+  const result = await auth.api
+    .signInSocial({
+      body: {
+        provider: "google",
+        callbackURL,
+        errorCallbackURL,
+      },
+      headers: await headers(),
+    })
+    .catch((error: unknown) => {
+      console.error("Google sign-in could not start.", error);
+      return null;
+    });
 
-  redirect(result.url ?? `${errorCallbackURL}&error=oauth_sign_in_failed`);
+  redirect(result?.url ?? `${errorCallbackURL}&error=oauth_sign_in_failed`);
 }
 
 export async function logoutAction() {

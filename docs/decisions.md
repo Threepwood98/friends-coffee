@@ -282,3 +282,8 @@ Status: accepted
   them by name instead of failing the whole operation.
 - Every mutation still calls `requireAdmin()` and validates input with Zod on
   the server. Hiding or showing controls is not treated as authorization.
+
+## 2026-12-24 - Login Card
+
+- Keep the purple login card with cream text and fields. Use a yellow primary action and a cream outline for the Google alternative. Keep the Friends lettering for the logo and heading and use Geist for the form controls. On desktop, center the logo in the frame opening; on mobile, place it above the form.
+- Keep email/password and Google in separate forms so OAuth can start without credential-field validation. Both forms carry the same validated return URL.
