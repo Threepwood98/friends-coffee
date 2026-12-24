@@ -198,7 +198,7 @@ export function LoginForm({
             ¿No tienes cuenta?{" "}
             <Link
               href={`/registro?callbackUrl=${encodeURIComponent(callbackUrl)}`}
-              className="inline-flex min-h-11 items-center rounded-sm font-medium text-peephole focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-peephole"
+              className="inline-flex items-center rounded-sm font-medium text-peephole focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-peephole"
             >
               Regístrate
             </Link>
