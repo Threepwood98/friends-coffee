@@ -17,6 +17,9 @@ import {
 interface CatalogRowActionsProps {
   name: string;
   editHref: string;
+  onEdit?: () => void;
+  disabled?: boolean;
+  triggerId?: string;
   viewHref: string;
   deleteAction: () => Promise<{ message: string }>;
 }
@@ -24,6 +27,9 @@ interface CatalogRowActionsProps {
 export function CatalogRowActions({
   name,
   editHref,
+  onEdit,
+  disabled,
+  triggerId,
   viewHref,
   deleteAction,
 }: CatalogRowActionsProps) {
@@ -38,9 +44,11 @@ export function CatalogRowActions({
               render={
                 <Button
                   type="button"
+                  id={triggerId}
                   variant="ghost"
                   size="icon"
                   aria-label={`Acciones para ${name}`}
+                  disabled={disabled}
                 />
               }
             >
@@ -48,11 +56,16 @@ export function CatalogRowActions({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-40">
               <DropdownMenuGroup>
+                {onEdit ? (
+                  <DropdownMenuItem className="min-h-11" onClick={onEdit}>
+                    Editar
+                  </DropdownMenuItem>
+                ) : null}
                 <DropdownMenuItem
                   className="min-h-11"
                   render={<Link href={editHref} />}
                 >
-                  Editar
+                  {onEdit ? "Edición completa" : "Editar"}
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   className="min-h-11"

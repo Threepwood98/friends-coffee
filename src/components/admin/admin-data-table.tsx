@@ -17,7 +17,7 @@ import {
   type ColumnDef,
 } from "@tanstack/react-table";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { BulkDeleteControls } from "@/components/admin/bulk-delete-controls";
 import { Button } from "@/components/ui/button";
@@ -61,6 +61,7 @@ interface AdminDataTableProps<T extends { id: string; name: string }> {
   label: string;
   searchLabel: string;
   filters?: TableFilter[];
+  rowEditor?: { id: string; renderCells: (row: T) => ReactNode } | null;
   deleteAction: (
     ids: string[],
   ) => Promise<{ message: string; deletedIds: string[] }>;
@@ -72,14 +73,17 @@ export function AdminDataTable<T extends { id: string; name: string }>({
   label,
   searchLabel,
   filters = [],
+  rowEditor,
   deleteAction,
 }: AdminDataTableProps<T>) {
   const [isConfirming, setIsConfirming] = useState(false);
+  const supportsInlineEditing = rowEditor !== undefined;
   const table = useTable({
     features,
     data,
     columns,
     getRowId: (row) => row.id,
+    autoResetPageIndex: !supportsInlineEditing,
   });
 
   const rows = table.getRowModel().rows;
@@ -87,13 +91,22 @@ export function AdminDataTable<T extends { id: string; name: string }>({
   const hiddenCount =
     selected.length - table.getFilteredSelectedRowModel().rows.length;
   const pageCount = table.getPageCount();
+  const pageIndex = table.state.pagination.pageIndex;
   const nameColumn = table.getColumn("name");
+  const isLocked = isConfirming || rowEditor != null;
+
+  useEffect(() => {
+    const lastPageIndex = Math.max(0, pageCount - 1);
+    if (supportsInlineEditing && pageIndex > lastPageIndex) {
+      table.setPageIndex(lastPageIndex);
+    }
+  }, [pageCount, pageIndex, supportsInlineEditing, table]);
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <fieldset
         className="flex min-w-0 flex-wrap items-center gap-3"
-        disabled={isConfirming}
+        disabled={isLocked}
         aria-label={`Filtros de ${label.toLowerCase()}`}
       >
         <Input
@@ -102,7 +115,10 @@ export function AdminDataTable<T extends { id: string; name: string }>({
           placeholder={searchLabel}
           className="sm:max-w-64"
           value={String(nameColumn?.getFilterValue() ?? "")}
-          onChange={(event) => nameColumn?.setFilterValue(event.target.value)}
+          onChange={(event) => {
+            nameColumn?.setFilterValue(event.target.value);
+            table.setPageIndex(0);
+          }}
         />
         {filters.map(({ columnId, label: filterLabel, options }) => {
           const column = table.getColumn(columnId);
@@ -112,9 +128,10 @@ export function AdminDataTable<T extends { id: string; name: string }>({
               aria-label={filterLabel}
               className="h-12 min-w-0 max-w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               value={String(column?.getFilterValue() ?? "")}
-              onChange={(event) =>
-                column?.setFilterValue(event.target.value || undefined)
-              }
+              onChange={(event) => {
+                column?.setFilterValue(event.target.value || undefined);
+                table.setPageIndex(0);
+              }}
             >
               <option value="">{filterLabel}: todas</option>
               {options.map((option) => (
@@ -129,7 +146,10 @@ export function AdminDataTable<T extends { id: string; name: string }>({
           <Button
             type="button"
             variant="ghost"
-            onClick={() => table.resetColumnFilters()}
+            onClick={() => {
+              table.resetColumnFilters();
+              table.setPageIndex(0);
+            }}
           >
             Limpiar filtros
           </Button>
@@ -152,11 +172,11 @@ export function AdminDataTable<T extends { id: string; name: string }>({
                       table.getIsSomePageRowsSelected() &&
                       !table.getIsAllPageRowsSelected()
                     }
-                    disabled={isConfirming || rows.length === 0}
+                    disabled={isLocked || rows.length === 0}
                     onCheckedChange={(checked) =>
                       table.toggleAllPageRowsSelected(checked)
                     }
-                    className="mx-auto size-5 after:-inset-y-3"
+                    // className="mx-auto size-5 after:-inset-y-3"
                   />
                 </TableHead>
                 {group.headers.map((header) => {
@@ -182,10 +202,12 @@ export function AdminDataTable<T extends { id: string; name: string }>({
                         <Button
                           type="button"
                           variant="ghost"
-                          size="sm"
-                          onClick={() =>
-                            header.column.toggleSorting(direction === "asc")
-                          }
+                          // size="sm"
+                          disabled={isLocked}
+                          onClick={() => {
+                            header.column.toggleSorting(direction === "asc");
+                            table.setPageIndex(0);
+                          }}
                         >
                           <table.FlexRender header={header} />
                           <SortIcon data-icon="inline-end" aria-hidden />
@@ -205,21 +227,25 @@ export function AdminDataTable<T extends { id: string; name: string }>({
                 <TableRow
                   key={row.id}
                   data-state={row.getIsSelected() ? "selected" : undefined}
+                  data-editing={rowEditor?.id === row.id ? "true" : undefined}
+                  className="data-[editing=true]:bg-muted/50"
                 >
                   <TableCell>
                     <Checkbox
                       aria-label={`Seleccionar ${row.original.name}`}
                       checked={row.getIsSelected()}
                       onCheckedChange={(checked) => row.toggleSelected(checked)}
-                      disabled={isConfirming}
-                      className="mx-auto size-5 after:-inset-y-3"
+                      disabled={isLocked}
+                      // className="mx-auto size-5 after:-inset-y-3"
                     />
                   </TableCell>
-                  {row.getAllCells().map((cell) => (
-                    <TableCell key={cell.id}>
-                      <table.FlexRender cell={cell} />
-                    </TableCell>
-                  ))}
+                  {rowEditor?.id === row.id
+                    ? rowEditor.renderCells(row.original)
+                    : row.getAllCells().map((cell) => (
+                        <TableCell key={cell.id}>
+                          <table.FlexRender cell={cell} />
+                        </TableCell>
+                      ))}
                 </TableRow>
               ))
             ) : (
@@ -247,7 +273,7 @@ export function AdminDataTable<T extends { id: string; name: string }>({
           <Button
             type="button"
             variant="outline"
-            disabled={isConfirming || !table.getCanPreviousPage()}
+            disabled={isLocked || !table.getCanPreviousPage()}
             onClick={() => table.previousPage()}
           >
             Anterior
@@ -255,7 +281,7 @@ export function AdminDataTable<T extends { id: string; name: string }>({
           <Button
             type="button"
             variant="outline"
-            disabled={isConfirming || !table.getCanNextPage()}
+            disabled={isLocked || !table.getCanNextPage()}
             onClick={() => table.nextPage()}
           >
             Siguiente
@@ -265,6 +291,7 @@ export function AdminDataTable<T extends { id: string; name: string }>({
       <BulkDeleteControls
         selectedIds={selected.map((row) => row.id)}
         hiddenCount={hiddenCount}
+        disabled={rowEditor != null}
         isConfirming={isConfirming}
         onConfirmingChange={setIsConfirming}
         deleteAction={deleteAction}

@@ -17,6 +17,7 @@ import {
   bulkDeleteSchema,
   firstZodMessage,
   productFormSchema,
+  productRowEditSchema,
   slugify,
   type ProductFormInput,
 } from "@/lib/validators/admin";
@@ -259,6 +260,54 @@ export async function getProductUploadSignatureAction(): Promise<UploadSignature
   }
 
   return { signature: createProductImageUploadSignature() };
+}
+
+export async function updateProductRowAction(
+  productId: string,
+  formData: FormData,
+): Promise<ProductFormActionState> {
+  await requireAdmin();
+
+  const parsed = productRowEditSchema.safeParse({
+    id: productId,
+    name: formData.get("name"),
+    priceCup: formData.get("priceCup"),
+    categoryId: formData.get("categoryId"),
+    available: formData.get("available"),
+  });
+
+  if (!parsed.success) {
+    return { message: firstZodMessage(parsed.error) };
+  }
+
+  const { id, name, priceCup, categoryId, available } = parsed.data;
+  const prisma = await getPrisma();
+
+  try {
+    await prisma.product.update({
+      where: { id },
+      data: { name, price: priceCup, categoryId, available },
+      select: { id: true },
+    });
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2025"
+    ) {
+      return { message: "El producto ya no existe." };
+    }
+
+    if (isForeignKeyError(error)) {
+      return { message: "La categoría elegida ya no existe." };
+    }
+
+    console.error("Product row update failed.", error);
+    return { message: "No hemos podido actualizar el producto." };
+  }
+
+  revalidateCatalog();
+
+  return { message: "" };
 }
 
 function isUniqueConstraintError(error: unknown): boolean {

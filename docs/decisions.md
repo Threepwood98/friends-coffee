@@ -304,3 +304,4 @@ Status: superseded by "2026-12-24 - Dedicated administration panel"
 
 - Use shadcn's Base UI table primitives with TanStack Table for the admin catalog. Pagination, filtering, and sorting run on the client over the lightweight lists loaded by the protected pages; mutations continue to use the existing Server Actions.
 - The header checkbox selects the current page. Preserve selection by item ID across pages and filters, and explicitly show how many selections fall outside the active filter before a bulk deletion.
+- The product table supports editing one row at a time. Its server action only updates the name, category, price, and availability; the separate full edit page still handles the slug, description, and image.

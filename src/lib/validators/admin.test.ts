@@ -4,6 +4,7 @@ import {
   bulkDeleteSchema,
   categoryFormSchema,
   productFormSchema,
+  productRowEditSchema,
   slugify,
 } from "@/lib/validators/admin";
 
@@ -129,6 +130,35 @@ const validCategoryForm = {
   slug: "cafes",
   position: "2",
 };
+
+describe("productRowEditSchema", () => {
+  const validRow = { ...validProductForm, id: "product-1", available: "false" };
+
+  it("keeps only the fields editable in the table", () => {
+    expect(productRowEditSchema.parse({ ...validRow, priceCup: "0" })).toEqual({
+      id: "product-1",
+      name: "Cortado",
+      categoryId: "cat-1",
+      available: false,
+      priceCup: 0,
+    });
+  });
+
+  it.each(["", "   ", "170.5", "-1", "2147483648"])(
+    "rejects invalid price %j",
+    (priceCup) => {
+      expect(
+        productRowEditSchema.safeParse({ ...validRow, priceCup }).success,
+      ).toBe(false);
+    },
+  );
+
+  it("requires an explicit availability value", () => {
+    expect(
+      productRowEditSchema.safeParse({ ...validRow, available: null }).success,
+    ).toBe(false);
+  });
+});
 
 describe("categoryFormSchema", () => {
   it("coerces the position to a number", () => {
