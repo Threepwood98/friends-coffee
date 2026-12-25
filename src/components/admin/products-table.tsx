@@ -1,8 +1,6 @@
 "use client";
 
 import type { ColumnDef } from "@tanstack/react-table";
-import Image from "next/image";
-import { CameraIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { deleteProductAction, deleteProductsAction } from "@/actions/products";
@@ -12,6 +10,7 @@ import {
 } from "@/components/admin/admin-data-table";
 import { CatalogRowActions } from "@/components/admin/catalog-row-actions";
 import { ProductRowEditor } from "@/components/admin/product-row-editor";
+import { ProductThumbnail } from "@/components/admin/product-thumbnail";
 import { Badge } from "@/components/ui/badge";
 import { formatPrice } from "@/lib/format";
 
@@ -33,22 +32,7 @@ const productColumns: ColumnDef<AdminTableFeatures, ProductRow>[] = [
     filterFn: "includesString",
     cell: ({ row }) => (
       <div className="flex min-w-40 max-w-80 items-center gap-3 font-medium whitespace-normal">
-        {row.original.imageUrl ? (
-          <Image
-            src={row.original.imageUrl}
-            alt=""
-            width={40}
-            height={40}
-            className="size-10 shrink-0 rounded-md object-cover"
-          />
-        ) : (
-          <span
-            className="grid size-10 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground"
-            aria-hidden
-          >
-            <CameraIcon className="size-4" />
-          </span>
-        )}
+        <ProductThumbnail src={row.original.imageUrl} />
         <span className="wrap-break-word">{row.original.name}</span>
       </div>
     ),
@@ -70,7 +54,9 @@ const productColumns: ColumnDef<AdminTableFeatures, ProductRow>[] = [
     header: "Precio",
     sortFn: "basic",
     cell: ({ row }) => (
-      <span className="tabular-nums">{formatPrice(row.original.price)}</span>
+      <span className="tabular-nums">
+        {formatPrice(row.original.price)}
+      </span>
     ),
   },
   {
@@ -140,6 +126,7 @@ export function ProductsTable({
       <AdminDataTable
         data={products}
         columns={columns}
+        rightAlignedColumnIds={["price", "availability", "actions"]}
         label="Productos"
         searchLabel="Buscar productos por nombre"
         deleteAction={deleteProductsAction}

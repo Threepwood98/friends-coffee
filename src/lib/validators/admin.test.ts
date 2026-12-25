@@ -132,7 +132,12 @@ const validCategoryForm = {
 };
 
 describe("productRowEditSchema", () => {
-  const validRow = { ...validProductForm, id: "product-1", available: "false" };
+  const validRow = {
+    ...validProductForm,
+    id: "product-1",
+    available: "false",
+    imageUrl: undefined,
+  };
 
   it("keeps only the fields editable in the table", () => {
     expect(productRowEditSchema.parse({ ...validRow, priceCup: "0" })).toEqual({
@@ -156,6 +161,24 @@ describe("productRowEditSchema", () => {
   it("requires an explicit availability value", () => {
     expect(
       productRowEditSchema.safeParse({ ...validRow, available: null }).success,
+    ).toBe(false);
+  });
+
+  it("accepts an optional Cloudinary photo", () => {
+    const imageUrl =
+      "https://res.cloudinary.com/demo/image/upload/v1/friends-coffee/products/cortado.webp";
+    expect(productRowEditSchema.parse({ ...validRow, imageUrl }).imageUrl).toBe(
+      imageUrl,
+    );
+  });
+
+  it.each([
+    "https://example.com/image.png",
+    "http://res.cloudinary.com/demo/image/upload/photo.png",
+    "https://res.cloudinary.com/demo/image/upload/photo.svg",
+  ])("rejects an unsupported photo URL %s", (imageUrl) => {
+    expect(
+      productRowEditSchema.safeParse({ ...validRow, imageUrl }).success,
     ).toBe(false);
   });
 });

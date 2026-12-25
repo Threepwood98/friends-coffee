@@ -3,9 +3,8 @@
 import { LoaderCircle, Trash2, UploadCloud } from "lucide-react";
 import { useRef, useState } from "react";
 
-import { getProductUploadSignatureAction } from "@/actions/products";
 import { Button } from "@/components/ui/button";
-import { validateImageUploadFile } from "@/lib/image-upload-policy";
+import { uploadProductImage } from "@/lib/upload-product-image";
 
 interface ImageUploaderProps {
   imageUrl: string;
@@ -29,54 +28,16 @@ export function ImageUploader({
       return;
     }
 
-    const clientError = validateImageUploadFile(file);
-
-    if (clientError) {
-      setError(clientError);
-      return;
-    }
-
     setIsUploading(true);
     onUploadingChange(true);
 
     try {
-      const result = await getProductUploadSignatureAction();
-
-      if (result.error || !result.signature) {
-        setError(result.error ?? "No hemos podido iniciar la subida.");
-        return;
+      const result = await uploadProductImage(file);
+      if ("error" in result) {
+        setError(result.error);
+      } else {
+        onImageUrlChange(result.imageUrl);
       }
-
-      const { signature } = result;
-      const body = new FormData();
-      body.set("file", file);
-      body.set("api_key", signature.apiKey);
-      body.set("timestamp", String(signature.timestamp));
-      body.set("folder", signature.folder);
-      body.set("allowed_formats", signature.allowedFormats.join(","));
-      body.set("max_bytes", String(signature.maxBytes));
-      body.set("signature", signature.signature);
-
-      const response = await fetch(
-        `https://api.cloudinary.com/v1_1/${signature.cloudName}/image/upload`,
-        { method: "POST", body },
-      );
-
-      if (!response.ok) {
-        setError("Cloudinary ha rechazado la imagen. Prueba con otro archivo.");
-        return;
-      }
-
-      const data = (await response.json()) as { secure_url?: string };
-
-      if (!data.secure_url) {
-        setError("No hemos podido obtener la imagen subida.");
-        return;
-      }
-
-      onImageUrlChange(data.secure_url);
-    } catch {
-      setError("Ha fallado la subida. Inténtalo de nuevo.");
     } finally {
       setIsUploading(false);
       onUploadingChange(false);

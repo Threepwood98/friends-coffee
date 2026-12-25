@@ -4,17 +4,34 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 
 import { updateProductRowAction } from "@/actions/products";
+import { ProductRowImagePicker } from "@/components/admin/product-row-image-picker";
 import { Button } from "@/components/ui/button";
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@/components/ui/combobox";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { TableCell } from "@/components/ui/table";
-import { MAX_PRODUCT_PRICE_CUP } from "@/lib/validators/admin";
+import { Toggle } from "@/components/ui/toggle";
+import { uploadProductImage } from "@/lib/upload-product-image";
+import {
+  firstZodMessage,
+  MAX_PRODUCT_PRICE_CUP,
+  parseProductRowForm,
+} from "@/lib/validators/admin";
+import { SaveIcon, XIcon } from "lucide-react";
 
 interface ProductRowEditorProps {
   product: {
     id: string;
     name: string;
     price: number;
+    imageUrl: string | null;
     available: boolean;
     category: { id: string };
   };
@@ -23,8 +40,63 @@ interface ProductRowEditorProps {
   onSaved: () => void;
 }
 
-const selectClassName =
-  "h-12 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50";
+interface ProductOption {
+  label: string;
+  value: string;
+}
+
+interface PhotoDraft {
+  file: File;
+  previewUrl: string;
+  uploadedUrl?: string;
+}
+
+function ProductCategoryCombobox({
+  formId,
+  options,
+  defaultValue,
+  disabled,
+}: {
+  formId: string;
+  options: ProductOption[];
+  defaultValue: string;
+  disabled: boolean;
+}) {
+  return (
+    <Combobox
+      form={formId}
+      name="categoryId"
+      items={options}
+      defaultValue={
+        options.find((option) => option.value === defaultValue) ?? null
+      }
+      isItemEqualToValue={(item, value) => item.value === value.value}
+      disabled={disabled}
+      required
+    >
+      <ComboboxInput
+        aria-label="Categoría del producto"
+        placeholder="Selecciona una opción"
+        disabled={disabled}
+        className="h-10 w-full min-w-32 rounded-full bg-background dark:bg-background"
+      />
+      <ComboboxContent className="w-full min-w-32 rounded-2xl">
+        <ComboboxEmpty>No hay opciones que coincidan.</ComboboxEmpty>
+        <ComboboxList>
+          {(option: ProductOption) => (
+            <ComboboxItem
+              key={option.value}
+              value={option}
+              className="rounded-full"
+            >
+              {option.label}
+            </ComboboxItem>
+          )}
+        </ComboboxList>
+      </ComboboxContent>
+    </Combobox>
+  );
+}
 
 export function ProductRowEditor({
   product,
@@ -35,12 +107,21 @@ export function ProductRowEditor({
   const formId = useId();
   const nameRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
+  const [isAvailable, setIsAvailable] = useState(product.available);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState("");
+  const [photoDraft, setPhotoDraft] = useState<PhotoDraft | null>(null);
+  const previewUrl = photoDraft?.previewUrl;
 
   useEffect(() => {
     nameRef.current?.focus();
   }, []);
+
+  useEffect(() => {
+    if (previewUrl) {
+      return () => URL.revokeObjectURL(previewUrl);
+    }
+  }, [previewUrl]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -53,6 +134,28 @@ export function ProductRowEditor({
     setIsSaving(true);
 
     try {
+      if (photoDraft) {
+        const parsed = parseProductRowForm(product.id, formData);
+        if (!parsed.success) {
+          setError(firstZodMessage(parsed.error));
+          return;
+        }
+
+        let imageUrl = photoDraft.uploadedUrl;
+        if (!imageUrl) {
+          const upload = await uploadProductImage(photoDraft.file);
+          if ("error" in upload) {
+            setError(upload.error);
+            return;
+          }
+
+          imageUrl = upload.imageUrl;
+          setPhotoDraft({ ...photoDraft, uploadedUrl: imageUrl });
+        }
+
+        formData.set("imageUrl", imageUrl);
+      }
+
       const result = await updateProductRowAction(product.id, formData);
       if (result.message) {
         setError(result.message);
@@ -71,34 +174,39 @@ export function ProductRowEditor({
   return (
     <>
       <TableCell>
-        <Input
-          ref={nameRef}
-          form={formId}
-          name="name"
-          aria-label="Nombre del producto"
-          defaultValue={product.name}
-          className="min-w-40"
-          maxLength={100}
-          disabled={isSaving}
-          required
-        />
+        <div className="flex min-w-52 items-center gap-3">
+          <ProductRowImagePicker
+            imageUrl={previewUrl ?? product.imageUrl}
+            fileName={photoDraft?.file.name}
+            disabled={isSaving}
+            onSelect={(file) =>
+              setPhotoDraft({ file, previewUrl: URL.createObjectURL(file) })
+            }
+            onDiscard={() => setPhotoDraft(null)}
+          />
+          <Input
+            ref={nameRef}
+            form={formId}
+            name="name"
+            aria-label="Nombre del producto"
+            defaultValue={product.name}
+            className="h-10 rounded-full"
+            maxLength={100}
+            disabled={isSaving}
+            required
+          />
+        </div>
       </TableCell>
       <TableCell>
-        <select
-          form={formId}
-          name="categoryId"
-          aria-label="Categoría del producto"
+        <ProductCategoryCombobox
+          formId={formId}
+          options={categories.map(({ id, name }) => ({
+            label: name,
+            value: id,
+          }))}
           defaultValue={product.category.id}
-          className={selectClassName}
           disabled={isSaving}
-          required
-        >
-          {categories.map((category) => (
-            <option key={category.id} value={category.id}>
-              {category.name}
-            </option>
-          ))}
-        </select>
+        />
       </TableCell>
       <TableCell>
         <Input
@@ -108,7 +216,7 @@ export function ProductRowEditor({
           inputMode="numeric"
           aria-label="Precio en CUP"
           defaultValue={product.price}
-          className="min-w-28 tabular-nums"
+          className="h-10 rounded-full text-right tabular-nums"
           min={0}
           max={MAX_PRODUCT_PRICE_CUP}
           step={1}
@@ -116,18 +224,18 @@ export function ProductRowEditor({
           required
         />
       </TableCell>
-      <TableCell>
-        <select
-          form={formId}
-          name="available"
-          aria-label="Disponibilidad del producto"
-          defaultValue={String(product.available)}
-          className={selectClassName}
+      <TableCell className="text-right">
+        <Toggle
+          type="button"
+          variant="outline"
+          aria-label="Disponibilidad: Disponible o Agotado"
+          pressed={isAvailable}
+          onPressedChange={setIsAvailable}
           disabled={isSaving}
+          className="h-10 min-w-28 cursor-pointer rounded-full aria-pressed:border-door-surface aria-pressed:bg-door-surface aria-pressed:text-primary-foreground aria-pressed:hover:bg-door-surface/90 aria-pressed:hover:text-primary-foreground"
         >
-          <option value="true">Disponible</option>
-          <option value="false">Agotado</option>
-        </select>
+          {isAvailable ? "Disponible" : "Agotado"}
+        </Toggle>
       </TableCell>
       <TableCell>
         <form
@@ -137,24 +245,37 @@ export function ProductRowEditor({
           onSubmit={handleSubmit}
           className="flex flex-col items-end gap-2"
         >
-          <div className="flex items-center gap-2">
-            <Button type="submit" variant="highlight" disabled={isSaving}>
-              {isSaving ? <Spinner data-icon="inline-start" /> : null}
-              {isSaving ? "Guardando…" : "Guardar"}
+          <input type="hidden" name="available" value={String(isAvailable)} />
+          <div className="flex w-full items-center justify-end gap-2">
+            <Button
+              type="submit"
+              variant="ghost"
+              size="icon"
+              disabled={isSaving}
+            >
+              <SaveIcon className="size-5" />
+              {isSaving ? <Spinner /> : null}
+              {/* {isSaving ? <Spinner data-icon="inline-start" /> : null}
+              {isSaving
+                ? photoDraft && !photoDraft.uploadedUrl
+                  ? "Subiendo foto…"
+                  : "Guardando…"
+                : "Guardar"} */}
             </Button>
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
+              size="icon"
               disabled={isSaving}
               onClick={onCancel}
             >
-              Cancelar
+              <XIcon className="size-5" />
             </Button>
           </div>
           {error ? (
             <p
               role="alert"
-              className="max-w-44 text-sm whitespace-normal text-destructive"
+              className="max-w-44 text-right text-sm whitespace-normal text-destructive"
             >
               {error}
             </p>

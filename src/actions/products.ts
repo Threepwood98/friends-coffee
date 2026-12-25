@@ -16,8 +16,8 @@ import { revalidateCatalog } from "@/lib/revalidate-catalog";
 import {
   bulkDeleteSchema,
   firstZodMessage,
+  parseProductRowForm,
   productFormSchema,
-  productRowEditSchema,
   slugify,
   type ProductFormInput,
 } from "@/lib/validators/admin";
@@ -268,25 +268,29 @@ export async function updateProductRowAction(
 ): Promise<ProductFormActionState> {
   await requireAdmin();
 
-  const parsed = productRowEditSchema.safeParse({
-    id: productId,
-    name: formData.get("name"),
-    priceCup: formData.get("priceCup"),
-    categoryId: formData.get("categoryId"),
-    available: formData.get("available"),
-  });
+  const parsed = parseProductRowForm(productId, formData);
 
   if (!parsed.success) {
     return { message: firstZodMessage(parsed.error) };
   }
 
-  const { id, name, priceCup, categoryId, available } = parsed.data;
+  const { id, name, priceCup, categoryId, available, imageUrl } = parsed.data;
+  if (imageUrl && !getProductImagePublicId(imageUrl)) {
+    return { message: "La imagen no pertenece a la carpeta de productos." };
+  }
+
   const prisma = await getPrisma();
 
   try {
     await prisma.product.update({
       where: { id },
-      data: { name, price: priceCup, categoryId, available },
+      data: {
+        name,
+        price: priceCup,
+        categoryId,
+        available,
+        ...(imageUrl ? { imageUrl } : {}),
+      },
       select: { id: true },
     });
   } catch (error) {

@@ -50,7 +50,30 @@ export const productRowEditSchema = productFormSchema
     available: z
       .enum(["true", "false"], { error: "Elige un estado para el producto." })
       .transform((value) => value === "true"),
+    imageUrl: z
+      .url({
+        protocol: /^https$/,
+        hostname: /^res\.cloudinary\.com$/,
+        error: "La URL de la imagen no es válida.",
+      })
+      .max(500)
+      .regex(
+        /^[^?#]+\.(?:jpe?g|png|webp)$/i,
+        "Solo se permiten imágenes JPG, PNG o WebP.",
+      )
+      .optional(),
   });
+
+export function parseProductRowForm(productId: string, formData: FormData) {
+  return productRowEditSchema.safeParse({
+    id: productId,
+    name: formData.get("name"),
+    priceCup: formData.get("priceCup"),
+    categoryId: formData.get("categoryId"),
+    available: formData.get("available"),
+    imageUrl: formData.get("imageUrl") ?? undefined,
+  });
+}
 
 export const categoryFormSchema = z.object({
   name: z.string().trim().min(1, "Escribe un nombre.").max(50),

@@ -58,6 +58,7 @@ interface TableFilter {
 interface AdminDataTableProps<T extends { id: string; name: string }> {
   data: T[];
   columns: ColumnDef<AdminTableFeatures, T>[];
+  rightAlignedColumnIds?: readonly string[];
   label: string;
   searchLabel: string;
   filters?: TableFilter[];
@@ -70,6 +71,7 @@ interface AdminDataTableProps<T extends { id: string; name: string }> {
 export function AdminDataTable<T extends { id: string; name: string }>({
   data,
   columns,
+  rightAlignedColumnIds,
   label,
   searchLabel,
   filters = [],
@@ -176,6 +178,7 @@ export function AdminDataTable<T extends { id: string; name: string }>({
                     onCheckedChange={(checked) =>
                       table.toggleAllPageRowsSelected(checked)
                     }
+                    className="mx-auto"
                     // className="mx-auto size-5 after:-inset-y-3"
                   />
                 </TableHead>
@@ -190,6 +193,11 @@ export function AdminDataTable<T extends { id: string; name: string }>({
                   return (
                     <TableHead
                       key={header.id}
+                      className={
+                        rightAlignedColumnIds?.includes(header.column.id)
+                          ? "text-right"
+                          : undefined
+                      }
                       aria-sort={
                         direction === "asc"
                           ? "ascending"
@@ -236,13 +244,21 @@ export function AdminDataTable<T extends { id: string; name: string }>({
                       checked={row.getIsSelected()}
                       onCheckedChange={(checked) => row.toggleSelected(checked)}
                       disabled={isLocked}
+                      className="mx-auto"
                       // className="mx-auto size-5 after:-inset-y-3"
                     />
                   </TableCell>
                   {rowEditor?.id === row.id
                     ? rowEditor.renderCells(row.original)
                     : row.getAllCells().map((cell) => (
-                        <TableCell key={cell.id}>
+                         <TableCell
+                           key={cell.id}
+                           className={
+                             rightAlignedColumnIds?.includes(cell.column.id)
+                               ? "text-right"
+                               : undefined
+                           }
+                         >
                           <table.FlexRender cell={cell} />
                         </TableCell>
                       ))}
