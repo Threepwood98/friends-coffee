@@ -6,11 +6,10 @@ import { auth } from "@/lib/auth.server";
 import { getPrisma } from "@/lib/prisma";
 import { resolveUserRole, type UserRole } from "@/lib/validators/user";
 
-export interface AuthenticatedUser {
+interface AuthenticatedUser {
   id: string;
   name: string | null;
   email: string;
-  image: string | null;
   role: UserRole;
 }
 
@@ -31,7 +30,6 @@ export const getCurrentUser = cache(
         id: true,
         name: true,
         email: true,
-        image: true,
         role: true,
       },
     });
@@ -47,15 +45,11 @@ export const getCurrentUser = cache(
   },
 );
 
-export async function requireUser(returnTo?: string) {
+export async function requireUser() {
   const user = await getCurrentUser();
 
   if (!user) {
-    redirect(
-      returnTo
-        ? `/login?callbackUrl=${encodeURIComponent(returnTo)}`
-        : "/login",
-    );
+    redirect("/login");
   }
 
   return user;

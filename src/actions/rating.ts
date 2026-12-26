@@ -8,7 +8,7 @@ import { getPrisma } from "@/lib/prisma";
 import { getProductRatingSummary, upsertProductRating } from "@/lib/ratings";
 import { ratingValueSchema } from "@/lib/validators/interactions";
 
-export interface SubmitRatingActionState {
+interface SubmitRatingActionState {
   message: string;
   rating?: number;
   summary?: RatingSummaryDto;

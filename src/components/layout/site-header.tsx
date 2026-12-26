@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ArrowLeft,
-  LayoutDashboard,
   LayoutDashboardIcon,
   LogOut,
   UserRoundIcon,
@@ -116,7 +115,7 @@ export function SiteHeader({ initialRole }: { initialRole?: UserRole }) {
                 />
               }
             >
-              <UserRoundIcon  className="size-5" aria-hidden />
+              <UserRoundIcon className="size-5" aria-hidden />
               <span className="hidden sm:inline">Cuenta</span>
             </PopoverTrigger>
             <PopoverContent

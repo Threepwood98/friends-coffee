@@ -33,7 +33,7 @@ export interface MenuProduct extends ProductData {
   ratingAverage: number | null;
 }
 
-export interface MenuCategory {
+interface MenuCategory {
   id: string;
   name: string;
   slug: string;
@@ -41,7 +41,7 @@ export interface MenuCategory {
   products: MenuProduct[];
 }
 
-export interface MenuProductDetail extends ProductData {
+interface MenuProductDetail extends ProductData {
   category: { name: string; slug: string };
 }
 

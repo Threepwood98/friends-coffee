@@ -134,8 +134,3 @@ export async function endSessionAction() {
     headers: await headers(),
   });
 }
-
-export async function logoutAction() {
-  await endSessionAction();
-  redirect("/menu");
-}

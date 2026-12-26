@@ -2,9 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Coffee, FolderOpen, MessageSquareText, Users } from "lucide-react";
 
-import { logoutAction } from "@/actions/auth";
-import { LinkButton } from "@/components/admin/link-button";
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardAction,
@@ -134,17 +131,6 @@ export default async function AdminDashboardPage() {
           </CardContent>
         </Card>
       </section>
-
-      <div className="flex flex-wrap items-center gap-3">
-        <LinkButton href="/menu" variant="outline" className="w-full sm:w-auto">
-          Ver carta pública
-        </LinkButton>
-        <form action={logoutAction} className="w-full sm:w-auto">
-          <Button type="submit" variant="ghost" className="w-full sm:w-auto">
-            Cerrar sesión
-          </Button>
-        </form>
-      </div>
     </div>
   );
 }

@@ -168,7 +168,6 @@ export function AdminDataTable<T extends { id: string; name: string }>({
                       table.toggleAllPageRowsSelected(checked)
                     }
                     className="mx-auto"
-                    // className="mx-auto size-5 after:-inset-y-3"
                   />
                 </TableHead>
                 {group.headers.map((header) => {
@@ -199,7 +198,6 @@ export function AdminDataTable<T extends { id: string; name: string }>({
                         <Button
                           type="button"
                           variant="ghost"
-                          // size="sm"
                           disabled={isConfirming}
                           onClick={() => {
                             header.column.toggleSorting(direction === "asc");
@@ -232,7 +230,6 @@ export function AdminDataTable<T extends { id: string; name: string }>({
                       onCheckedChange={(checked) => row.toggleSelected(checked)}
                       disabled={isConfirming}
                       className="mx-auto"
-                      // className="mx-auto size-5 after:-inset-y-3"
                     />
                   </TableCell>
                   {row.getAllCells().map((cell) => (

@@ -188,7 +188,7 @@ Status: accepted
 
 Status: accepted
 
-- Use `public/example_app.png` as structural inspiration only: compact mobile hierarchy, large rounded surfaces, prominent imagery and a persistent bottom navigation. The screenshot is not rendered, cropped or shipped as page content, and the implementation keeps the existing FRIENDS palette, lettering and original copy.
+- Use `docs/references/example_app.png` as structural inspiration only: compact mobile hierarchy, large rounded surfaces, prominent imagery and a persistent bottom navigation. The screenshot is not rendered, cropped or shipped as page content, and the implementation keeps the existing FRIENDS palette, lettering and original copy.
 - Apply the new shell only to public and authentication routes. Route and component-level Tailwind utilities keep those styles local without changing the global Base UI cards, forms or admin screens.
 - Keep public catalog pages as Server Components and preserve their ISR, metadata and structured data. Only route-aware navigation and product interactions cross a client boundary; no public shell component reads the session.
 - Replace the mobile drawer with a three-destination bottom navigation (`Inicio`, `Carta`, `Cuenta`) that respects the device safe area. Desktop keeps a compact sticky header. Both expose real destinations only; no search, cart, quantity or ordering controls are invented from the visual reference.
@@ -298,6 +298,7 @@ Status: superseded by "2026-12-24 - Dedicated administration panel"
 
 - Keep `/menu` static with its five-minute revalidation interval. The public header fetches the current role from a separate private, uncached endpoint and shows a link to `/admin` only to administrators. Email and Google sign-in always land on `/menu`; email registration still supports a validated return URL.
 - Reuse the public header in the admin layout, with the role already verified on the server. Signed-in users open a logout-only account popover; the legacy `/cuenta` URL temporarily redirects to `/menu`.
+- Unauthenticated admin requests go to `/login` without a return URL. Product links may still carry a return URL for the email registration flow. The shared header owns the dashboard's return-to-menu and sign-out controls.
 - Keep product and category creation, editing, and single and bulk deletion in `/admin`. Return to the relevant list after saving, show confirmation there, and invalidate the public menu, product pages, and sitemap.
 - Use a separate server-authorized moderation action in `/admin/comentarios`. The public removal action only lets users delete their own comments, including when the author is an admin.
 

@@ -25,7 +25,7 @@ export interface ProductFormActionState {
   message: string;
 }
 
-export interface UploadSignatureActionState {
+interface UploadSignatureActionState {
   signature?: ProductImageUploadSignature;
   error?: string;
 }

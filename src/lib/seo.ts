@@ -9,7 +9,7 @@ export function toPesos(price: number): string {
   return price.toFixed(2);
 }
 
-export function absoluteUrl(path: string): string {
+function absoluteUrl(path: string): string {
   return `${siteUrl}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
@@ -21,7 +21,7 @@ export function toJsonLdJson(data: unknown): string {
   return JSON.stringify(data).replace(/</g, "\\u003c");
 }
 
-export interface BreadcrumbItem {
+interface BreadcrumbItem {
   name: string;
   href?: string;
 }

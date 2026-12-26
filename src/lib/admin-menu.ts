@@ -1,10 +1,10 @@
-export interface CategoryDeletionCandidate {
+interface CategoryDeletionCandidate {
   id: string;
   name: string;
   productCount: number;
 }
 
-export interface CategoryDeletionPartition {
+interface CategoryDeletionPartition {
   deletable: CategoryDeletionCandidate[];
   blocked: CategoryDeletionCandidate[];
 }

@@ -15,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { LinkButton } from "@/components/admin/link-button";
 
-export interface CategoryFormCategory {
+interface CategoryFormCategory {
   id: string;
   slug: string;
   name: string;

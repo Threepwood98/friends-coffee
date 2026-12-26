@@ -10,7 +10,7 @@ export function slugify(value: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
-export const slugInputSchema = z.string().trim().max(120);
+const slugInputSchema = z.string().trim().max(120);
 
 export const productFormSchema = z.object({
   name: z.string().trim().min(1, "Escribe un nombre.").max(100),

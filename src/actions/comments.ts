@@ -14,7 +14,7 @@ import { consumeCommentRateLimit } from "@/lib/rate-limit";
 import type { ProductCommentDto } from "@/lib/interaction-types";
 import { commentTextSchema } from "@/lib/validators/interactions";
 
-export interface CreateCommentActionState {
+interface CreateCommentActionState {
   message: string;
   comment?: ProductCommentDto;
 }
@@ -71,7 +71,7 @@ export async function createCommentAction(
   return { message: "", comment };
 }
 
-export interface DeleteCommentActionState {
+interface DeleteCommentActionState {
   message: string;
 }
 

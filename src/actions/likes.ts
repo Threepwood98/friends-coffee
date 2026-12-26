@@ -9,7 +9,7 @@ import { toggleCommentLike } from "@/lib/likes";
 import { getPrisma } from "@/lib/prisma";
 import { consumeLikeRateLimit } from "@/lib/rate-limit";
 
-export interface ToggleLikeActionState {
+interface ToggleLikeActionState {
   liked: boolean;
   likeCount?: number;
   message: string;
