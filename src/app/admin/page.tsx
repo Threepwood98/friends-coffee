@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Coffee, FolderOpen, MessageSquareText, Users } from "lucide-react";
+import {
+  CoffeeIcon,
+  FolderOpenIcon,
+  MessageSquareTextIcon,
+  UsersIcon,
+} from "lucide-react";
 
 import {
   Card,
@@ -18,8 +23,11 @@ export const metadata: Metadata = {
   description: "Resumen y acceso a la gestión de la carta.",
 };
 
+const cardLinkClassName =
+  "mt-2 inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 group-hover/card:underline focus-visible:underline focus-visible:outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring";
+
 export default async function AdminDashboardPage() {
-  const user = await requireAdmin();
+  await requireAdmin();
   const prisma = await getPrisma();
   const [
     productCount,
@@ -37,82 +45,58 @@ export default async function AdminDashboardPage() {
 
   return (
     <div className="flex flex-col gap-6 sm:gap-8">
-      <div className="flex flex-col gap-3">
-        <p className="text-sm font-medium tracking-widest text-muted-foreground uppercase">
-          Zona privada
-        </p>
-        <h1 className="text-balance break-words text-2xl font-semibold tracking-tight sm:text-3xl">
-          Panel de administración
-        </h1>
-        <p className="max-w-2xl break-words text-muted-foreground">
-          Sesión iniciada como {user.name ?? user.email}.
-        </p>
-      </div>
-
       <section
         aria-label="Resumen de la carta"
-        className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+        className="grid grid-cols-2 gap-3 wrap-anywhere sm:gap-4 lg:grid-cols-4 max-sm:*:data-[slot=card]:[--card-spacing:--spacing(3)]"
       >
-        <Card>
+        <Card className="relative">
           <CardHeader>
             <CardTitle>Productos</CardTitle>
             <CardDescription>
               {availableProductCount} disponibles de {productCount} en total
             </CardDescription>
             <CardAction>
-              <Coffee className="size-5 text-muted-foreground" aria-hidden />
+              <CoffeeIcon className="text-muted-foreground" aria-hidden />
             </CardAction>
           </CardHeader>
           <CardContent>
             <p className="text-3xl font-semibold">{productCount}</p>
-            <Link
-              href="/admin/productos"
-              className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
+            <Link href="/admin/productos" className={cardLinkClassName}>
               Gestionar productos
             </Link>
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="relative">
           <CardHeader>
             <CardTitle>Categorías</CardTitle>
             <CardDescription>Secciones de la carta</CardDescription>
             <CardAction>
-              <FolderOpen
-                className="size-5 text-muted-foreground"
-                aria-hidden
-              />
+              <FolderOpenIcon className="text-muted-foreground" aria-hidden />
             </CardAction>
           </CardHeader>
           <CardContent>
             <p className="text-3xl font-semibold">{categoryCount}</p>
-            <Link
-              href="/admin/categorias"
-              className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
+            <Link href="/admin/categorias" className={cardLinkClassName}>
               Gestionar categorías
             </Link>
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="relative">
           <CardHeader>
             <CardTitle>Comentarios</CardTitle>
             <CardDescription>Publicados por clientes</CardDescription>
             <CardAction>
-              <MessageSquareText
-                className="size-5 text-muted-foreground"
+              <MessageSquareTextIcon
+                className="text-muted-foreground"
                 aria-hidden
               />
             </CardAction>
           </CardHeader>
           <CardContent>
             <p className="text-3xl font-semibold">{commentCount}</p>
-            <Link
-              href="/admin/comentarios"
-              className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
+            <Link href="/admin/comentarios" className={cardLinkClassName}>
               Moderar comentarios
             </Link>
           </CardContent>
@@ -123,7 +107,7 @@ export default async function AdminDashboardPage() {
             <CardTitle>Usuarios</CardTitle>
             <CardDescription>Cuentas registradas</CardDescription>
             <CardAction>
-              <Users className="size-5 text-muted-foreground" aria-hidden />
+              <UsersIcon className="text-muted-foreground" aria-hidden />
             </CardAction>
           </CardHeader>
           <CardContent>
