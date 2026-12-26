@@ -34,12 +34,7 @@ export default async function RegistrationPage({
       <div className="w-full max-w-sm md:max-w-4xl">
         <RegisterForm
           callbackUrl={callbackUrl}
-          googleSignIn={
-            <GoogleSignInForm
-              callbackUrl={callbackUrl}
-              disabled={!isGoogleAuthConfigured}
-            />
-          }
+          googleSignIn={<GoogleSignInForm disabled={!isGoogleAuthConfigured} />}
         />
       </div>
     </main>

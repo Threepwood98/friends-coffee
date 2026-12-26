@@ -286,7 +286,7 @@ Status: superseded by "2026-12-24 - Dedicated administration panel"
 ## 2026-12-24 - Login Card
 
 - Keep the purple login card with cream text and fields. Use a yellow primary action and a cream outline for the Google alternative. Keep the Friends lettering for the logo and heading and use Geist for the form controls. On desktop, center the logo in the frame opening; on mobile, place it above the form.
-- Keep email/password and Google in separate forms so OAuth can start without credential-field validation. Both forms carry the same validated return URL.
+- Keep email/password and Google in separate forms so OAuth can start without credential-field validation.
 
 ## 2026-12-24 - Shared Visual Hierarchy
 
@@ -296,7 +296,8 @@ Status: superseded by "2026-12-24 - Dedicated administration panel"
 
 ## 2026-12-24 - Dedicated administration panel
 
-- Keep `/menu` static with its five-minute revalidation interval and no admin session lookup or catalog controls in the public UI. Admins can enter the panel from `/cuenta`; sign-in still respects the requested return URL.
+- Keep `/menu` static with its five-minute revalidation interval. The public header fetches the current role from a separate private, uncached endpoint and shows a link to `/admin` only to administrators. Email and Google sign-in always land on `/menu`; email registration still supports a validated return URL.
+- Reuse the public header in the admin layout, with the role already verified on the server. Signed-in users open a logout-only account popover; the legacy `/cuenta` URL temporarily redirects to `/menu`.
 - Keep product and category creation, editing, and single and bulk deletion in `/admin`. Return to the relevant list after saving, show confirmation there, and invalidate the public menu, product pages, and sitemap.
 - Use a separate server-authorized moderation action in `/admin/comentarios`. The public removal action only lets users delete their own comments, including when the author is an admin.
 

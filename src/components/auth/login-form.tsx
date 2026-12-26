@@ -65,7 +65,6 @@ export function LoginForm({
     const formData = new FormData();
     formData.set("email", values.email);
     formData.set("password", values.password);
-    formData.set("callbackUrl", callbackUrl);
     startTransition(() => formAction(formData));
   }
 
@@ -91,8 +90,6 @@ export function LoginForm({
             onSubmit={form.handleSubmit(submitForm)}
             noValidate
           >
-            <input type="hidden" name="callbackUrl" value={callbackUrl} />
-
             <FieldGroup>
               <Controller
                 name="email"

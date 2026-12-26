@@ -33,8 +33,3 @@ export const exampleBusinessDetails = {
     { day: "Sunday", label: "Domingo", opens: "09:00", closes: "21:00" },
   ],
 } as const;
-
-export const navigation = [
-  { href: "/menu", label: "Menú" },
-  { href: "/cuenta", label: "Cuenta" },
-] as const;

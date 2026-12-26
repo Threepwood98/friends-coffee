@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { AdminNav } from "@/components/admin/admin-nav";
+import { SiteHeader } from "@/components/layout/site-header";
 import { requireAdmin } from "@/lib/auth";
 
 export const metadata: Metadata = {
@@ -16,7 +17,7 @@ export default async function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  await requireAdmin();
+  const admin = await requireAdmin();
 
   return (
     <div className="min-h-dvh bg-muted/40">
@@ -26,14 +27,15 @@ export default async function AdminLayout({
       >
         Saltar al contenido
       </a>
-      <header className="sticky top-0 z-40 border-b bg-background/95 pt-[env(safe-area-inset-top)] backdrop-blur">
+      <SiteHeader initialRole={admin.role} />
+      <div className="sticky top-(--site-header-height) z-20 border-b bg-background/95 backdrop-blur">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:gap-6 lg:px-8">
           <p className="shrink-0 font-heading text-xl font-normal text-coffee sm:text-2xl">
             Panel de administración
           </p>
           <AdminNav />
         </div>
-      </header>
+      </div>
       <main
         id="admin-content"
         tabIndex={-1}

@@ -13,6 +13,11 @@ const nextConfig: NextConfig = {
         destination: "/menu/:path*",
         permanent: true,
       },
+      {
+        source: "/cuenta",
+        destination: "/menu",
+        permanent: false,
+      },
     ];
   },
   images: {

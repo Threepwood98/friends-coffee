@@ -58,7 +58,7 @@ export async function loginAction(
     return { message: "No hemos podido iniciar sesión. Inténtalo de nuevo." };
   }
 
-  redirect(getSafeCallbackUrl(formData.get("callbackUrl")));
+  redirect("/menu");
 }
 
 export async function registerAction(
@@ -107,19 +107,17 @@ export async function registerAction(
   redirect(getSafeCallbackUrl(formData.get("callbackUrl")));
 }
 
-export async function signInWithGoogleAction(formData: FormData) {
+export async function signInWithGoogleAction() {
   if (!isGoogleAuthConfigured) {
     return;
   }
 
-  const callbackURL = getSafeCallbackUrl(formData.get("callbackUrl"));
-  const errorCallbackURL = `/login?callbackUrl=${encodeURIComponent(callbackURL)}`;
   const result = await auth.api
     .signInSocial({
       body: {
         provider: "google",
-        callbackURL,
-        errorCallbackURL,
+        callbackURL: "/menu",
+        errorCallbackURL: "/login",
       },
       headers: await headers(),
     })
@@ -128,13 +126,16 @@ export async function signInWithGoogleAction(formData: FormData) {
       return null;
     });
 
-  redirect(result?.url ?? `${errorCallbackURL}&error=oauth_sign_in_failed`);
+  redirect(result?.url ?? "/login?error=oauth_sign_in_failed");
 }
 
-export async function logoutAction() {
+export async function endSessionAction() {
   await auth.api.signOut({
     headers: await headers(),
   });
+}
 
+export async function logoutAction() {
+  await endSessionAction();
   redirect("/menu");
 }

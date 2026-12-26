@@ -31,7 +31,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const currentUser = await getCurrentUser();
 
   if (currentUser) {
-    redirect(callbackUrl);
+    redirect("/menu");
   }
 
   const initialMessage = getOAuthErrorMessage(getFirstValue(params.error));
@@ -42,12 +42,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         <LoginForm
           callbackUrl={callbackUrl}
           initialMessage={initialMessage}
-          googleSignIn={
-            <GoogleSignInForm
-              callbackUrl={callbackUrl}
-              disabled={!isGoogleAuthConfigured}
-            />
-          }
+          googleSignIn={<GoogleSignInForm disabled={!isGoogleAuthConfigured} />}
         />
       </div>
     </main>
