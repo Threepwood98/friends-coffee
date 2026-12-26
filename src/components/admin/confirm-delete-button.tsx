@@ -2,7 +2,7 @@
 
 import { LoaderCircle, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 
@@ -10,14 +10,12 @@ interface ConfirmDeleteButtonProps {
   onConfirmAction: () => Promise<{ message: string }>;
   title?: string;
   itemLabel: string;
-  renderTrigger?: (onConfirm: () => void) => ReactNode;
 }
 
 export function ConfirmDeleteButton({
   onConfirmAction,
   title,
   itemLabel,
-  renderTrigger,
 }: ConfirmDeleteButtonProps) {
   const [isConfirming, setIsConfirming] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -128,21 +126,17 @@ export function ConfirmDeleteButton({
 
   return (
     <div ref={triggerRef} className="flex flex-col items-start gap-2">
-      {renderTrigger ? (
-        renderTrigger(beginConfirm)
-      ) : (
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="min-h-11 text-destructive hover:text-destructive"
-          aria-label={`${title ?? "Eliminar"} ${itemLabel}`}
-          onClick={beginConfirm}
-        >
-          <Trash2 data-icon="inline-start" aria-hidden />
-          {title ?? "Eliminar"}
-        </Button>
-      )}
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        className="min-h-11 text-destructive hover:text-destructive"
+        aria-label={`${title ?? "Eliminar"} ${itemLabel}`}
+        onClick={beginConfirm}
+      >
+        <Trash2 data-icon="inline-start" aria-hidden />
+        {title ?? "Eliminar"}
+      </Button>
 
       {error && !isConfirming ? (
         <p role="alert" className="text-sm break-words text-destructive">

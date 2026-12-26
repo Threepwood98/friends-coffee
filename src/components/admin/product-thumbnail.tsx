@@ -8,7 +8,6 @@ export function ProductThumbnail({ src }: { src: string | null }) {
       alt=""
       width={40}
       height={40}
-      unoptimized={src.startsWith("blob:")}
       className="size-10 shrink-0 rounded-md object-cover"
     />
   ) : (

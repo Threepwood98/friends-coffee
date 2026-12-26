@@ -73,6 +73,7 @@ export function CategoriesTable({ categories }: { categories: CategoryRow[] }) {
     <AdminDataTable
       data={categories}
       columns={columns}
+      rightAlignedColumnIds={["actions"]}
       label="Categorías"
       searchLabel="Buscar categorías por nombre"
       deleteAction={deleteCategoriesAction}

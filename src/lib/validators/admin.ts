@@ -32,49 +32,6 @@ export const productFormSchema = z.object({
 
 export type ProductFormInput = z.infer<typeof productFormSchema>;
 
-export const MAX_PRODUCT_PRICE_CUP = 2_147_483_647;
-
-export const productRowEditSchema = productFormSchema
-  .pick({ name: true, priceCup: true, categoryId: true, available: true })
-  .extend({
-    id: z.string().trim().min(1, "El producto no es válido.").max(120),
-    priceCup: z.preprocess(
-      (value) =>
-        typeof value === "string" && value.trim() !== "" ? value : undefined,
-      z.coerce
-        .number({ error: "Escribe un precio válido en CUP." })
-        .int("El precio en CUP debe ser un número entero.")
-        .min(0, "El precio no puede ser negativo.")
-        .max(MAX_PRODUCT_PRICE_CUP, "El precio es demasiado alto."),
-    ),
-    available: z
-      .enum(["true", "false"], { error: "Elige un estado para el producto." })
-      .transform((value) => value === "true"),
-    imageUrl: z
-      .url({
-        protocol: /^https$/,
-        hostname: /^res\.cloudinary\.com$/,
-        error: "La URL de la imagen no es válida.",
-      })
-      .max(500)
-      .regex(
-        /^[^?#]+\.(?:jpe?g|png|webp)$/i,
-        "Solo se permiten imágenes JPG, PNG o WebP.",
-      )
-      .optional(),
-  });
-
-export function parseProductRowForm(productId: string, formData: FormData) {
-  return productRowEditSchema.safeParse({
-    id: productId,
-    name: formData.get("name"),
-    priceCup: formData.get("priceCup"),
-    categoryId: formData.get("categoryId"),
-    available: formData.get("available"),
-    imageUrl: formData.get("imageUrl") ?? undefined,
-  });
-}
-
 export const categoryFormSchema = z.object({
   name: z.string().trim().min(1, "Escribe un nombre.").max(50),
   slug: slugInputSchema,

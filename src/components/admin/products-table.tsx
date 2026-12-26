@@ -1,7 +1,6 @@
 "use client";
 
 import type { ColumnDef } from "@tanstack/react-table";
-import { useEffect, useMemo, useRef, useState } from "react";
 
 import { deleteProductAction, deleteProductsAction } from "@/actions/products";
 import {
@@ -9,7 +8,6 @@ import {
   type AdminTableFeatures,
 } from "@/components/admin/admin-data-table";
 import { CatalogRowActions } from "@/components/admin/catalog-row-actions";
-import { ProductRowEditor } from "@/components/admin/product-row-editor";
 import { ProductThumbnail } from "@/components/admin/product-thumbnail";
 import { Badge } from "@/components/ui/badge";
 import { formatPrice } from "@/lib/format";
@@ -54,9 +52,7 @@ const productColumns: ColumnDef<AdminTableFeatures, ProductRow>[] = [
     header: "Precio",
     sortFn: "basic",
     cell: ({ row }) => (
-      <span className="tabular-nums">
-        {formatPrice(row.original.price)}
-      </span>
+      <span className="tabular-nums">{formatPrice(row.original.price)}</span>
     ),
   },
   {
@@ -71,6 +67,19 @@ const productColumns: ColumnDef<AdminTableFeatures, ProductRow>[] = [
       </Badge>
     ),
   },
+  {
+    id: "actions",
+    header: "Acciones",
+    enableSorting: false,
+    cell: ({ row }) => (
+      <CatalogRowActions
+        name={row.original.name}
+        editHref={`/admin/productos/${row.id}/editar`}
+        viewHref={`/menu/${row.original.slug}`}
+        deleteAction={deleteProductAction.bind(null, row.id)}
+      />
+    ),
+  },
 ];
 
 export function ProductsTable({
@@ -80,97 +89,32 @@ export function ProductsTable({
   products: ProductRow[];
   categories: { id: string; name: string }[];
 }) {
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
-  const restoreFocusId = useRef<string | null>(null);
-  const columns = useMemo<ColumnDef<AdminTableFeatures, ProductRow>[]>(
-    () => [
-      ...productColumns,
-      {
-        id: "actions",
-        header: "Acciones",
-        enableSorting: false,
-        cell: ({ row }) => (
-          <CatalogRowActions
-            name={row.original.name}
-            editHref={`/admin/productos/${row.id}/editar`}
-            viewHref={`/menu/${row.original.slug}`}
-            deleteAction={deleteProductAction.bind(null, row.id)}
-            triggerId={`product-actions-${row.id}`}
-            disabled={editingId != null}
-            onEdit={() => {
-              setSaved(false);
-              setEditingId(row.id);
-            }}
-          />
-        ),
-      },
-    ],
-    [editingId],
-  );
-
-  useEffect(() => {
-    if (editingId === null && restoreFocusId.current) {
-      document.getElementById(restoreFocusId.current)?.focus();
-      restoreFocusId.current = null;
-    }
-  }, [editingId]);
-
   return (
-    <>
-      {saved ? (
-        <p role="status" className="rounded-lg border bg-card p-3 text-sm">
-          Cambios del producto guardados.
-        </p>
-      ) : null}
-      <AdminDataTable
-        data={products}
-        columns={columns}
-        rightAlignedColumnIds={["price", "availability", "actions"]}
-        label="Productos"
-        searchLabel="Buscar productos por nombre"
-        deleteAction={deleteProductsAction}
-        rowEditor={
-          editingId === null
-            ? null
-            : {
-                id: editingId,
-                renderCells: (product) => (
-                  <ProductRowEditor
-                    product={product}
-                    categories={categories}
-                    onCancel={() => {
-                      restoreFocusId.current = `product-actions-${product.id}`;
-                      setEditingId(null);
-                    }}
-                    onSaved={() => {
-                      restoreFocusId.current = `product-actions-${product.id}`;
-                      setEditingId(null);
-                      setSaved(true);
-                    }}
-                  />
-                ),
-              }
-        }
-        filters={[
-          {
-            columnId: "category",
-            label: "Categoría",
-            options: categories.map(({ id, name }) => ({
-              value: id,
-              label: name,
-            })),
-          },
-          {
-            columnId: "availability",
-            label: "Disponibilidad",
-            options: [
-              { value: "available", label: "Disponible" },
-              { value: "unavailable", label: "Agotado" },
-            ],
-          },
-        ]}
-      />
-    </>
+    <AdminDataTable
+      data={products}
+      columns={productColumns}
+      rightAlignedColumnIds={["price", "availability", "actions"]}
+      label="Productos"
+      searchLabel="Buscar productos por nombre"
+      deleteAction={deleteProductsAction}
+      filters={[
+        {
+          columnId: "category",
+          label: "Categoría",
+          options: categories.map(({ id, name }) => ({
+            value: id,
+            label: name,
+          })),
+        },
+        {
+          columnId: "availability",
+          label: "Disponibilidad",
+          options: [
+            { value: "available", label: "Disponible" },
+            { value: "unavailable", label: "Agotado" },
+          ],
+        },
+      ]}
+    />
   );
 }

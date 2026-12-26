@@ -9,7 +9,6 @@ import { MAX_BULK_DELETE_ITEMS } from "@/lib/validators/admin";
 interface BulkDeleteControlsProps {
   selectedIds: string[];
   hiddenCount: number;
-  disabled?: boolean;
   isConfirming: boolean;
   onConfirmingChange: (confirming: boolean) => void;
   deleteAction: (
@@ -21,7 +20,6 @@ interface BulkDeleteControlsProps {
 export function BulkDeleteControls({
   selectedIds,
   hiddenCount,
-  disabled = false,
   isConfirming,
   onConfirmingChange,
   deleteAction,
@@ -73,7 +71,7 @@ export function BulkDeleteControls({
           <Button
             type="button"
             variant="destructive"
-            disabled={disabled || !count || exceedsLimit || isDeleting}
+            disabled={!count || exceedsLimit || isDeleting}
             onClick={() => void handleDelete()}
           >
             {isDeleting
