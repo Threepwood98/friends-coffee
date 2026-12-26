@@ -62,6 +62,7 @@ const columns: ColumnDef<AdminTableFeatures, CategoryRow>[] = [
         name={row.original.name}
         editHref={`/admin/categorias/${row.original.id}/editar`}
         viewHref={`/menu#${row.original.slug}`}
+        deleteSuccessMessage="Categoría borrada."
         deleteAction={deleteCategoryAction.bind(null, row.original.id)}
       />
     ),

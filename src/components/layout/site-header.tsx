@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   ArrowLeft,
   LayoutDashboardIcon,
-  LogOut,
+  LogOutIcon,
   UserRoundIcon,
 } from "lucide-react";
 import { cn } from "cn";
@@ -19,6 +19,7 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { toast } from "@/components/ui/toast";
 import type { UserRole } from "@/lib/validators/user";
 
 import { SiteLogo } from "./site-logo";
@@ -41,12 +42,16 @@ export function SiteHeader({ initialRole }: { initialRole?: UserRole }) {
   const NavigationIcon = isAdminRoute ? ArrowLeft : LayoutDashboardIcon;
   const [logoutError, logout, isLoggingOut] = useActionState(async () => {
     try {
-      await endSessionAction();
+      await toast.promise(endSessionAction(), {
+        loading: { title: "Cerrando sesión…" },
+        success: { title: "Sesión cerrada." },
+        error: { title: "No se cerró la sesión." },
+      });
     } catch {
       return "No hemos podido cerrar la sesión. Inténtalo de nuevo.";
     }
 
-    window.location.replace("/menu");
+    window.location.replace("/menu?signedOut=1");
     return "";
   }, "");
 
@@ -127,11 +132,11 @@ export function SiteHeader({ initialRole }: { initialRole?: UserRole }) {
                 <Button
                   type="submit"
                   variant="ghost"
-                  className="w-full justify-start"
+                  className="w-full justify-end"
                   disabled={isLoggingOut}
                 >
-                  <LogOut data-icon="inline-start" aria-hidden />
-                  {isLoggingOut ? "Cerrando sesión…" : "Cerrar sesión"}
+                  <LogOutIcon data-icon="inline-start" aria-hidden />
+                  Cerrar sesión
                 </Button>
                 {logoutError ? (
                   <p role="alert" className="px-2 text-sm text-destructive">

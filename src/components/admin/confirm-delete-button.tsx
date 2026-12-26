@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { toast } from "@/components/ui/toast";
 
 interface ConfirmDeleteButtonProps {
   onConfirmAction: () => Promise<{ message: string }>;
@@ -63,6 +64,7 @@ export function ConfirmDeleteButton({
 
       setIsConfirming(false);
       document.getElementById("admin-content")?.focus();
+      toast.add({ title: "Comentario borrado.", type: "success" });
       router.refresh();
     } catch {
       setError("No hemos podido completar el borrado.");

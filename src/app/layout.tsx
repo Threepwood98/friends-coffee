@@ -3,6 +3,7 @@ import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 import localFont from "next/font/local";
 
+import { Toaster } from "@/components/ui/toast";
 import { exampleBusinessDetails, siteUrl } from "@/lib/site";
 
 import "./globals.css";
@@ -45,7 +46,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="es"
       className={`${friendsLettering.variable} ${GeistSans.variable} ${GeistMono.variable} h-full antialiased`}
     >
-      <body className="flex min-h-dvh flex-col">{children}</body>
+      <body className="flex min-h-dvh flex-col">
+        <Toaster>{children}</Toaster>
+      </body>
     </html>
   );
 }

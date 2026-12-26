@@ -16,14 +16,17 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { toast } from "@/components/ui/toast";
 
 interface CatalogDeleteDialogProps {
   itemLabel: string;
+  successMessage: string;
   onConfirmAction: () => Promise<{ message: string }>;
 }
 
 export function CatalogDeleteDialog({
   itemLabel,
+  successMessage,
   onConfirmAction,
 }: CatalogDeleteDialogProps) {
   const [open, setOpen] = useState(false);
@@ -46,6 +49,7 @@ export function CatalogDeleteDialog({
 
       deletedRef.current = true;
       setOpen(false);
+      toast.add({ title: successMessage, type: "success" });
       router.refresh();
     } catch {
       setError("No hemos podido completar el borrado.");

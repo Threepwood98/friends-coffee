@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CategoriesTable } from "@/components/admin/categories-table";
 import { CategoryForm } from "@/components/admin/category-form";
+import { FlashToast } from "@/components/layout/flash-toast";
 import {
   Card,
   CardContent,
@@ -43,11 +44,15 @@ export default async function AdminCategoriesPage({
       </div>
 
       {saved === "created" || saved === "updated" ? (
-        <p role="status" className="rounded-lg border bg-card p-3 text-sm">
-          {saved === "created"
-            ? "Categoría creada."
-            : "Cambios de la categoría guardados."}
-        </p>
+        <FlashToast
+          queryKey="saved"
+          queryValue={saved}
+          title={
+            saved === "created"
+              ? "Categoría creada."
+              : "Cambios de la categoría guardados."
+          }
+        />
       ) : null}
 
       <div className="grid min-w-0 gap-6 lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-8">

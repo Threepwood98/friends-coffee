@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { toast } from "@/components/ui/toast";
 import { MAX_BULK_DELETE_ITEMS } from "@/lib/validators/admin";
 
 interface BulkDeleteControlsProps {
@@ -15,6 +16,12 @@ interface BulkDeleteControlsProps {
     ids: string[],
   ) => Promise<{ message: string; deletedIds: string[] }>;
   onDeleted: (ids: string[], complete: boolean) => void;
+}
+
+function deletedMessage(count: number) {
+  return count === 1
+    ? "Se borró 1 elemento."
+    : `Se borraron ${count} elementos.`;
 }
 
 export function BulkDeleteControls({
@@ -43,15 +50,37 @@ export function BulkDeleteControls({
 
     setIsDeleting(true);
     try {
-      const { message, deletedIds } = await deleteAction(selectedIds);
-      onDeleted(deletedIds, !message);
-      setError(message);
-      setDeletedCount(deletedIds.length);
-      if (deletedIds.length > 0) {
-        router.refresh();
-      }
+      const request = deleteAction(selectedIds).then(
+        ({ message, deletedIds }) => {
+          onDeleted(deletedIds, !message);
+          if (deletedIds.length > 0 || !message) router.refresh();
+
+          if (message) {
+            setError(message);
+            setDeletedCount(deletedIds.length);
+            throw new Error("Bulk deletion did not complete.");
+          }
+
+          return deletedIds.length;
+        },
+      );
+
+      await toast.promise(request, {
+        loading: {
+          title:
+            count === 1
+              ? "Borrando 1 elemento…"
+              : `Borrando ${count} elementos…`,
+        },
+        success: (deleted) => ({
+          title: deleted
+            ? deletedMessage(deleted)
+            : "Los elementos ya no estaban en el listado.",
+        }),
+        error: { title: "El borrado no se completó." },
+      });
     } catch {
-      setError("No hemos podido completar el borrado.");
+      setError((current) => current || "No hemos podido completar el borrado.");
     } finally {
       setIsDeleting(false);
       onConfirmingChange(false);
@@ -104,9 +133,7 @@ export function BulkDeleteControls({
       ) : null}
       {deletedCount > 0 ? (
         <p role="status" className="text-sm">
-          {deletedCount === 1
-            ? "Se borró 1 elemento."
-            : `Se borraron ${deletedCount} elementos.`}
+          {deletedMessage(deletedCount)}
         </p>
       ) : null}
       {error ? (

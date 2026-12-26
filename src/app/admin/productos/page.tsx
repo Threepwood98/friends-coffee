@@ -3,6 +3,7 @@ import { Plus } from "lucide-react";
 
 import { LinkButton } from "@/components/admin/link-button";
 import { ProductsTable } from "@/components/admin/products-table";
+import { FlashToast } from "@/components/layout/flash-toast";
 import { requireAdmin } from "@/lib/auth";
 import { getPrisma } from "@/lib/prisma";
 
@@ -65,11 +66,15 @@ export default async function AdminProductsPage({
       </div>
 
       {saved === "created" || saved === "updated" ? (
-        <p role="status" className="rounded-lg border bg-card p-3 text-sm">
-          {saved === "created"
-            ? "Producto creado."
-            : "Cambios del producto guardados."}
-        </p>
+        <FlashToast
+          queryKey="saved"
+          queryValue={saved}
+          title={
+            saved === "created"
+              ? "Producto creado."
+              : "Cambios del producto guardados."
+          }
+        />
       ) : null}
 
       <ProductsTable products={products} categories={categories} />

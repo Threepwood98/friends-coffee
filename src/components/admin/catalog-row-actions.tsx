@@ -8,6 +8,7 @@ interface CatalogRowActionsProps {
   name: string;
   editHref: string;
   viewHref: string;
+  deleteSuccessMessage: string;
   deleteAction: () => Promise<{ message: string }>;
 }
 
@@ -17,6 +18,7 @@ export function CatalogRowActions({
   name,
   editHref,
   viewHref,
+  deleteSuccessMessage,
   deleteAction,
 }: CatalogRowActionsProps) {
   return (
@@ -37,7 +39,11 @@ export function CatalogRowActions({
       >
         <EyeIcon />
       </Link>
-      <CatalogDeleteDialog itemLabel={name} onConfirmAction={deleteAction} />
+      <CatalogDeleteDialog
+        itemLabel={name}
+        successMessage={deleteSuccessMessage}
+        onConfirmAction={deleteAction}
+      />
     </div>
   );
 }

@@ -76,6 +76,7 @@ const productColumns: ColumnDef<AdminTableFeatures, ProductRow>[] = [
         name={row.original.name}
         editHref={`/admin/productos/${row.id}/editar`}
         viewHref={`/menu/${row.original.slug}`}
+        deleteSuccessMessage="Producto borrado."
         deleteAction={deleteProductAction.bind(null, row.id)}
       />
     ),

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 
+import { FlashToast } from "@/components/layout/flash-toast";
 import { CategoryNav } from "@/components/product/category-nav";
 import { ProductCard } from "@/components/product/product-card";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -26,6 +27,7 @@ export default async function MenuPage() {
       tabIndex={-1}
       className="mx-auto flex w-full max-w-6xl flex-col px-4 py-6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:gap-12 sm:px-6 sm:py-10 lg:px-8"
     >
+      <FlashToast queryKey="signedOut" queryValue="1" title="Sesión cerrada." />
       <JsonLd data={cafeOrCoffeeShopJsonLd()} />
       <Card className="relative min-h-64 gap-0 overflow-hidden rounded-[1.75rem] border-coffee/10 bg-door-surface py-0 text-primary-foreground shadow-sm motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 motion-safe:fill-mode-both motion-safe:duration-600 motion-safe:ease-out sm:min-h-56 sm:flex-row sm:items-center sm:justify-between">
         <Image
