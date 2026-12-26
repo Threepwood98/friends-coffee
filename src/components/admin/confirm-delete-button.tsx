@@ -116,9 +116,8 @@ export function ConfirmDeleteButton({
             Cancelar
           </Button>
         </div>
-
         {error ? (
-          <p role="alert" className="text-sm break-words text-destructive">
+          <p role="alert" className="text-sm wrap-break-word text-destructive">
             {error}
           </p>
         ) : null}
@@ -139,9 +138,8 @@ export function ConfirmDeleteButton({
         <Trash2 data-icon="inline-start" aria-hidden />
         {title ?? "Eliminar"}
       </Button>
-
       {error && !isConfirming ? (
-        <p role="alert" className="text-sm break-words text-destructive">
+        <p role="alert" className="text-sm wrap-break-word text-destructive">
           {error}
         </p>
       ) : null}

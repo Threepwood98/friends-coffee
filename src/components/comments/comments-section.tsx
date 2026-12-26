@@ -326,7 +326,7 @@ export function CommentsSection({
                     {comment.authorName.trim()[0]?.toUpperCase() ?? "F"}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="break-words font-medium leading-snug">
+                    <p className="wrap-break-word font-medium leading-snug">
                       {comment.authorName}
                     </p>
                     <time
@@ -338,7 +338,9 @@ export function CommentsSection({
                   </div>
                 </div>
 
-                <p className="text-sm leading-6 break-words">{comment.text}</p>
+                <p className="text-sm leading-6 wrap-break-word">
+                  {comment.text}
+                </p>
 
                 <div className="flex flex-wrap items-center gap-2">
                   <Button
